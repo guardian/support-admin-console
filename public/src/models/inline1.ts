@@ -54,6 +54,7 @@ export interface Inline1Variant extends Variant {
   uuid: string;
   message: Inline1Message;
   bidScore?: number;
+  budget?: number;
 }
 
 export interface Inline1Test extends Test {

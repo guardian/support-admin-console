@@ -52,6 +52,7 @@ export const getDefaultVariant = (): Inline1Variant => ({
   uuid: uuidv4(),
   message: getDefaultInline1SupportMessage(),
   bidScore: 0,
+  budget: 0,
 });
 
 export const getDefaultTest = (): Inline1Test => ({

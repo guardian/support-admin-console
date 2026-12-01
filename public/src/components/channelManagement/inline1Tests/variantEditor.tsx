@@ -18,6 +18,7 @@ import useValidation from '../hooks/useValidation';
 import { RichTextEditorSingleLine, RteMenuConstraints } from '../richTextEditor/richTextEditor';
 import TypedRadioGroup from '../TypedRadioGroup';
 import BidScoreEditor from './BidScoreEditor';
+import BudgetEditor from './BudgetEditor';
 import ThemeSelector, { SelectedPalette } from './themeSelector';
 
 const Container = styled('div')(({ theme }) => ({
@@ -517,13 +518,21 @@ const Inline1VariantEditor: React.FC<Inline1VariantEditorProps> = ({
       {messageEditor}
 
       <Container>
-        <BidScoreEditor
-          selectedBidScore={variant.bidScore === 1 ? 'High' : 'Low'}
-          onBidScoreChange={(bidScore) =>
-            onChange({ ...variant, bidScore: bidScore === 'High' ? 1 : 0 })
-          }
-          isDisabled={isDisabled}
-        />
+        <div style={{ display: 'flex', columnGap: 32, alignItems: 'flex-start' }}>
+          <BidScoreEditor
+            selectedBidScore={variant.bidScore === 1 ? 'High' : 'Low'}
+            onBidScoreChange={(bidScore) =>
+              onChange({ ...variant, bidScore: bidScore === 'High' ? 1 : 0 })
+            }
+            isDisabled={isDisabled}
+          />
+          <BudgetEditor
+            key={variant.uuid}
+            selectedBudget={variant.budget}
+            onBudgetChange={(budget) => onChange({ ...variant, budget })}
+            isDisabled={isDisabled}
+          />
+        </div>
       </Container>
     </>
   );

@@ -99,6 +99,17 @@ class Inline1TestSpec extends AnyFlatSpec with Matchers with EitherValues {
       "Inline1NewsletterMessage"
     )
     tests.map(_.variants.head.message.getClass.getSimpleName) shouldBe expectedTypes
+    tests.foreach(_.variants.head.budget shouldBe 0.0)
     tests.foreach(test => test.asJson.as[Inline1Test].value shouldBe test)
+
+    val testWithBudget = tests.head.copy(
+      variants = tests.head.variants.map(_.copy(budget = 42.5))
+    )
+    testWithBudget.asJson.hcursor
+      .downField("variants")
+      .downArray
+      .get[Double]("budget")
+      .value shouldBe 42.5
+    testWithBudget.asJson.as[Inline1Test].value shouldBe testWithBudget
   }
 }
