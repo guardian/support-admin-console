@@ -63,6 +63,7 @@ export class AdminConsole extends GuStack {
         name: 'name',
         type: AttributeType.STRING,
       },
+      stream: StreamViewType.NEW_AND_OLD_IMAGES,
     });
 
     table.addGlobalSecondaryIndex({
