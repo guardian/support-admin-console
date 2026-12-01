@@ -4,6 +4,7 @@ import {
   AccordionDetails,
   AccordionSummary,
   Alert,
+  Autocomplete,
   Checkbox,
   FormControlLabel,
   FormGroup,
@@ -207,6 +208,33 @@ const ExclusionRule: React.FC<ExclusionRuleProps> = ({
                   ))}
                 </FormGroup>
               )}
+            </FullRowField>
+            <FullRowField>
+              <Typography variant="subtitle2" sx={{ mb: 1 }}>
+                Front IDs
+              </Typography>
+              <Autocomplete
+                multiple
+                freeSolo
+                autoSelect
+                options={[]}
+                value={formRule.frontIds ?? []}
+                disabled={!isRuleInEditMode}
+                onChange={(_, values) => {
+                  const frontIds = [...new Set(values.map((id) => id.trim()).filter(Boolean))];
+                  handleRuleChange({
+                    ...formRule,
+                    frontIds: frontIds.length > 0 ? frontIds : undefined,
+                  });
+                }}
+                renderInput={(params) => (
+                  <TextField
+                    {...params}
+                    label="Front IDs"
+                    helperText="Enter a front ID (e.g. uk/sport) and press Enter to add it. You can add multiple IDs."
+                  />
+                )}
+              />
             </FullRowField>
           </RuleFields>
           <Typography variant="subtitle2" sx={{ mb: 1 }}>
