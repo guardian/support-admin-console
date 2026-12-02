@@ -1,4 +1,4 @@
-import { TextField, Typography } from '@mui/material';
+import { InputAdornment, TextField, Typography } from '@mui/material';
 import { styled } from '@mui/material/styles';
 import React, { useEffect, useState } from 'react';
 
@@ -49,9 +49,9 @@ const BudgetEditor: React.FC<BudgetEditorProps> = ({
 
   return (
     <Container>
-      <Heading>Budget</Heading>
+      <Heading>Budget(in GBP /£)</Heading>
       <TextField
-        aria-label="Budget"
+        aria-label="Budget in GBP"
         value={inputValue}
         onChange={(event) => updateBudget(event.target.value)}
         error={hasError}
@@ -60,7 +60,7 @@ const BudgetEditor: React.FC<BudgetEditorProps> = ({
         }
         required
         type="number"
-        inputProps={{ min: 0, step: 'any' }}
+        InputProps={{ startAdornment: <InputAdornment position="start">£</InputAdornment> }}
         disabled={isDisabled}
         size="small"
       />

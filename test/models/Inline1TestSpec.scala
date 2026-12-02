@@ -17,7 +17,7 @@ class Inline1TestSpec extends AnyFlatSpec with Matchers with EitherValues {
          |  "lockStatus":null,
          |  "priority":null,
          |  "nickname":"Inline test",
-         |  "variants":[{"name":"CONTROL","uuid": "fd5d98a0-a015-4df9-bc23-20bda68f35dd","message":$message}]
+         |  "variants":[{"name":"CONTROL","uuid": "fd5d98a0-a015-4df9-bc23-20bda68f35dd","message":$message,"budget":42.5}]
          |}
          |""".stripMargin
     ).value
@@ -99,17 +99,7 @@ class Inline1TestSpec extends AnyFlatSpec with Matchers with EitherValues {
       "Inline1NewsletterMessage"
     )
     tests.map(_.variants.head.message.getClass.getSimpleName) shouldBe expectedTypes
-    tests.foreach(_.variants.head.budget shouldBe 0.0)
+    tests.foreach(_.variants.head.budget shouldBe 42.5)
     tests.foreach(test => test.asJson.as[Inline1Test].value shouldBe test)
-
-    val testWithBudget = tests.head.copy(
-      variants = tests.head.variants.map(_.copy(budget = 42.5))
-    )
-    testWithBudget.asJson.hcursor
-      .downField("variants")
-      .downArray
-      .get[Double]("budget")
-      .value shouldBe 42.5
-    testWithBudget.asJson.as[Inline1Test].value shouldBe testWithBudget
   }
 }
