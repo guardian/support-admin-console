@@ -1,6 +1,6 @@
 import { TextField, Typography } from '@mui/material';
 import { styled } from '@mui/material/styles';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 
 const Container = styled('div')({
   marginTop: 16,
@@ -16,27 +16,35 @@ const Heading = styled(Typography)(({ theme }) => ({
 
 interface BudgetEditorProps {
   selectedBudget?: number;
-  onBudgetChange: (budget: number) => void;
+  onBudgetChange: (budget: number | undefined) => void;
+  onValidationChange: (isValid: boolean) => void;
   isDisabled: boolean;
 }
 
 const BudgetEditor: React.FC<BudgetEditorProps> = ({
   selectedBudget,
   onBudgetChange,
+  onValidationChange,
   isDisabled,
 }) => {
-  const budget = selectedBudget ?? 0;
-  const [inputValue, setInputValue] = useState(budget.toString());
+  const [inputValue, setInputValue] = useState(selectedBudget?.toString() ?? '');
 
   const parsedBudget = Number(inputValue);
-  const hasError = inputValue === '' || !Number.isFinite(parsedBudget) || parsedBudget < 0;
+  const isBlank = inputValue.trim() === '';
+  const hasError = isBlank || !Number.isFinite(parsedBudget) || parsedBudget < 0;
+
+  useEffect(() => {
+    onValidationChange(!hasError);
+  }, [hasError, onValidationChange]);
 
   const updateBudget = (value: string): void => {
     setInputValue(value);
     const updatedBudget = Number(value);
-    if (value !== '' && Number.isFinite(updatedBudget) && updatedBudget >= 0) {
-      onBudgetChange(updatedBudget);
-    }
+    onBudgetChange(
+      value.trim() !== '' && Number.isFinite(updatedBudget) && updatedBudget >= 0
+        ? updatedBudget
+        : undefined,
+    );
   };
 
   return (
@@ -46,13 +54,11 @@ const BudgetEditor: React.FC<BudgetEditorProps> = ({
         aria-label="Budget"
         value={inputValue}
         onChange={(event) => updateBudget(event.target.value)}
-        onBlur={() => {
-          if (hasError) {
-            setInputValue(budget.toString());
-          }
-        }}
         error={hasError}
-        helperText={hasError ? 'Budget must be zero or greater' : ' '}
+        helperText={
+          isBlank ? 'Budget is required' : hasError ? 'Budget must be zero or greater' : ' '
+        }
+        required
         type="number"
         inputProps={{ min: 0, step: 'any' }}
         disabled={isDisabled}

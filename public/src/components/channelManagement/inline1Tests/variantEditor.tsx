@@ -471,6 +471,15 @@ const Inline1VariantEditor: React.FC<Inline1VariantEditorProps> = ({
   isDisabled,
   inline1EditorConfig,
 }: Inline1VariantEditorProps) => {
+  const setValidationStatusForField = useValidation(onValidationChange);
+  const onMessageValidationChange = useCallback(
+    (isValid: boolean) => setValidationStatusForField('message', isValid),
+    [setValidationStatusForField],
+  );
+  const onBudgetValidationChange = useCallback(
+    (isValid: boolean) => setValidationStatusForField('budget', isValid),
+    [setValidationStatusForField],
+  );
   let messageEditor: React.ReactElement;
 
   switch (variant.message.type) {
@@ -479,21 +488,21 @@ const Inline1VariantEditor: React.FC<Inline1VariantEditorProps> = ({
         <SupportMessageEditor
           message={variant.message}
           onChange={(message) => onChange({ ...variant, message })}
-          onValidationChange={onValidationChange}
+          onValidationChange={onMessageValidationChange}
           isDisabled={isDisabled}
           inline1EditorConfig={inline1EditorConfig}
         />
       );
       break;
     case 'Inline1PuzzlesMessage':
-      messageEditor = <PuzzlesMessageEditor onValidationChange={onValidationChange} />;
+      messageEditor = <PuzzlesMessageEditor onValidationChange={onMessageValidationChange} />;
       break;
     case 'Inline1NewsletterMessage':
       messageEditor = (
         <NewsletterMessageEditor
           message={variant.message}
           onChange={(message) => onChange({ ...variant, message })}
-          onValidationChange={onValidationChange}
+          onValidationChange={onMessageValidationChange}
           isDisabled={isDisabled}
           inline1EditorConfig={inline1EditorConfig}
         />
@@ -530,6 +539,7 @@ const Inline1VariantEditor: React.FC<Inline1VariantEditorProps> = ({
             key={variant.uuid}
             selectedBudget={variant.budget}
             onBudgetChange={(budget) => onChange({ ...variant, budget })}
+            onValidationChange={onBudgetValidationChange}
             isDisabled={isDisabled}
           />
         </div>
