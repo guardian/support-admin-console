@@ -45,7 +45,7 @@
     "react-hook-form": "7.92.0",
     "react-qr-code": "2.2.0",
     "react-router-dom": "7.18.5",
-    "recharts": "3.10.1",
+    "recharts": "3.11.0",
     "uuid": "14.0.3"
   },
   "scripts": {
