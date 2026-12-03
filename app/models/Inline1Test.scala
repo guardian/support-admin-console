@@ -55,7 +55,8 @@ case class Inline1Variant(
     name: String,
     uuid: String,
     message: Inline1Message,
-    bidScore: Double = 0.0
+    bidScore: Double = 0.0,
+    budget: Double = 0.0
 ) derives ConfiguredCodec
 
 object Inline1Variant {
