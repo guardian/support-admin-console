@@ -59,6 +59,10 @@ interface TestEditorTargetAudienceSelectorProps {
     mParticleAudience?: number;
     onMParticleAudienceChange: (mParticleAudience?: number) => void;
   };
+  mParticleExcludeAudienceEditor?: {
+    mParticleExcludeAudience?: number;
+    onMParticleExcludeAudienceChange: (mParticleExcludeAudience?: number) => void;
+  };
   mParticleAudienceValidation?: boolean;
 }
 const TestEditorTargetAudienceSelector: React.FC<TestEditorTargetAudienceSelectorProps> = ({
@@ -80,6 +84,7 @@ const TestEditorTargetAudienceSelector: React.FC<TestEditorTargetAudienceSelecto
   showConsentStatusSelector,
   platform,
   mParticleAudienceEditor,
+  mParticleExcludeAudienceEditor,
   mParticleAudienceValidation,
 }: TestEditorTargetAudienceSelectorProps) => {
   const regionTargetingOrDefault: RegionTargeting = regionTargeting ?? {
@@ -210,6 +215,16 @@ const TestEditorTargetAudienceSelector: React.FC<TestEditorTargetAudienceSelecto
                 mParticle audience targeting of signed-out users requires minimum article count ≥ 5.
               </Typography>
             )}
+          </>
+        )}
+        {mParticleExcludeAudienceEditor && (
+          <>
+            <Heading>mParticle exclusion audience ID</Heading>
+            <MParticleAudienceEditor
+              disabled={isDisabled}
+              mParticleAudience={mParticleExcludeAudienceEditor.mParticleExcludeAudience}
+              onChange={mParticleExcludeAudienceEditor.onMParticleExcludeAudienceChange}
+            />
           </>
         )}
       </MParticleContainer>
