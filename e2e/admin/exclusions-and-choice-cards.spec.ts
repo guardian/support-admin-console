@@ -16,6 +16,63 @@ test.describe('Admin and Access Management', () => {
     await expect(page.getByRole('button', { name: 'Save changes' })).toBeVisible();
   });
 
+  test('Default choice card validation remains stable for empty, valid and invalid regions', async ({
+    page,
+  }) => {
+    const card = {
+      product: { supportTier: 'Contribution', ratePlan: 'Monthly' },
+      label: 'Support',
+      benefits: [],
+      isDefault: true,
+    };
+    const pageErrors: string[] = [];
+    page.on('pageerror', (error) => pageErrors.push(error.message));
+    await page.route('**/frontend/default-choice-cards', (route) =>
+      route.fulfill({
+        json: {
+          value: {
+            epic: {
+              Default: { choiceCards: [card] },
+              EURCountries: { choiceCards: [{ ...card, isDefault: false }] },
+              UnitedStates: { choiceCards: [card, card] },
+            },
+            banner: {},
+          },
+          version: 'test',
+          email: 'test@example.com',
+        },
+      }),
+    );
+
+    await page.goto('/default-choice-cards');
+    await expect(page.getByText('Configure global default choice cards.')).toBeVisible();
+    await expect(page.getByText('One card must be set as the default')).toBeVisible();
+    await expect(page.getByText('Only one card can be set as the default')).toBeVisible();
+
+    const eurRegion = page
+      .getByRole('heading', { name: 'EUR Countries' })
+      .first()
+      .locator('xpath=../../..');
+    await eurRegion.getByRole('button', { name: /Recurring Contribution - Monthly/ }).click();
+    const eurDefault = eurRegion.getByRole('checkbox', { name: 'Is Default' });
+    await eurDefault.check();
+    await expect(eurRegion.getByText('One card must be set as the default')).toBeHidden();
+    await eurDefault.uncheck();
+    await expect(eurRegion.getByText('One card must be set as the default')).toBeVisible();
+
+    const usRegion = page
+      .getByRole('heading', { name: 'United States' })
+      .first()
+      .locator('xpath=../../..');
+    await usRegion
+      .getByRole('button', { name: /Recurring Contribution - Monthly/ })
+      .first()
+      .click();
+    await usRegion.getByRole('checkbox', { name: 'Is Default' }).first().uncheck();
+    await expect(usRegion.getByText('Only one card can be set as the default')).toBeHidden();
+    expect(pageErrors).toEqual([]);
+  });
+
   test('Default Choice Cards can add, edit, and remove cards while preserving benefit copy', async ({
     page,
   }) => {

@@ -52,31 +52,39 @@ export const CardsPerRegionEditor: React.FC<CardsPerRegionEditorProps> = ({
     name: 'choiceCards',
   });
   const defaultCardCount = countDefaultCards(watchedChoiceCards);
+  const defaultCardError = formMethods.formState.errors.hasOneDefault;
 
   React.useEffect(() => {
     if (watchedChoiceCards.length === 0) {
-      formMethods.clearErrors('hasOneDefault');
+      if (defaultCardError) {
+        formMethods.clearErrors('hasOneDefault');
+      }
       onValidationChange(true);
       return;
     }
 
     if (defaultCardCount !== 1) {
-      formMethods.setError('hasOneDefault', {
-        type: 'custom',
-        message:
-          defaultCardCount === 0
-            ? 'One card must be set as the default'
-            : 'Only one card can be set as the default',
-      });
+      const message =
+        defaultCardCount === 0
+          ? 'One card must be set as the default'
+          : 'Only one card can be set as the default';
+      if (defaultCardError?.message !== message) {
+        formMethods.setError('hasOneDefault', { type: 'custom', message });
+      }
       onValidationChange(false);
       return;
     }
 
-    formMethods.clearErrors('hasOneDefault');
-    onValidationChange(Object.keys(formMethods.formState.errors).length === 0);
+    if (defaultCardError) {
+      formMethods.clearErrors('hasOneDefault');
+    }
+    onValidationChange(
+      Object.keys(formMethods.formState.errors).every((field) => field === 'hasOneDefault'),
+    );
   }, [
     watchedChoiceCards.length,
     defaultCardCount,
+    defaultCardError,
     formMethods,
     formMethods.formState.errors,
     onValidationChange,

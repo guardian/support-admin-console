@@ -20,7 +20,7 @@ test.describe('Shared TEST_E2E and test-list state', () => {
     await page.goto('/epic-tests');
     await openTestRow(page, 'Draft TEST_E2E');
     await page.getByRole('button', { name: 'Edit test' }).click();
-    const maxViewsInput = page.getByRole('textbox', { name: 'Maximum view counts' });
+    const maxViewsInput = page.getByRole('textbox', { name: 'Maximum views' });
     const originalMaxViews = await maxViewsInput.inputValue();
     const updatedMaxViews = originalMaxViews === '6' ? '7' : '6';
     await maxViewsInput.fill(updatedMaxViews);
@@ -31,18 +31,18 @@ test.describe('Shared TEST_E2E and test-list state', () => {
     await page.goto('/epic-tests');
     await openTestRow(page, 'Draft TEST_E2E');
     await page.getByRole('button', { name: 'Edit test' }).click();
-    await expect(page.getByRole('textbox', { name: 'Maximum view counts' })).toHaveValue(
-      updatedMaxViews,
-    );
+    await expect(page.getByRole('textbox', { name: 'Maximum views' })).toHaveValue(updatedMaxViews);
 
-    await page.getByRole('textbox', { name: 'Maximum view counts' }).fill(originalMaxViews);
+    await page.getByRole('textbox', { name: 'Maximum views' }).fill(originalMaxViews);
     await page.getByRole('button', { name: 'Save test' }).click();
     await expect(page.getByRole('button', { name: 'Edit test' })).toBeVisible();
 
     await page.goto('/epic-tests');
     await openTestRow(page, 'Draft TEST_E2E');
     await page.getByRole('button', { name: 'Edit test' }).click();
-    await expect(page.getByRole('textbox', { name: 'Maximum view counts' })).toHaveValue('4');
+    await expect(page.getByRole('textbox', { name: 'Maximum views' })).toHaveValue(
+      originalMaxViews,
+    );
   });
 
   test('Epic body copy keeps new lines as separate paragraphs', async ({ page }) => {
@@ -136,7 +136,7 @@ test.describe('Shared TEST_E2E and test-list state', () => {
     await expect(page.getByRole('button', { name: 'Discard' })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Save test' })).toBeVisible();
 
-    const maxViewsInput = page.getByRole('textbox', { name: 'Maximum view counts' });
+    const maxViewsInput = page.getByRole('textbox', { name: 'Maximum views' });
     await maxViewsInput.fill('7');
     await expect(maxViewsInput).toHaveValue('7');
 
@@ -288,8 +288,6 @@ test.describe('Shared test-list order', () => {
     const secondItem = draggableItems.nth(1);
     const originalFirstName = await firstItem.textContent();
     const originalSecondName = await secondItem.textContent();
-    const originalFirstTestName = originalFirstName?.replace(/^(Live|Draft)/, '');
-    const originalSecondTestName = originalSecondName?.replace(/^(Live|Draft)/, '');
 
     await dragItemTo(secondItem, firstItem);
     const reorderedFirstName = await draggableItems.first().textContent();
@@ -303,9 +301,7 @@ test.describe('Shared test-list order', () => {
       page.getByRole('button', { name: 'Save order' }).click(),
     ]);
     await page.reload();
-    const persistedFirstItem = page
-      .getByRole('button', { name: new RegExp(originalSecondTestName ?? '') })
-      .first();
+    const persistedFirstItem = page.getByRole('button', { name: /^(Live|Draft) / }).first();
     await expect(persistedFirstItem).toBeVisible();
     expect(await persistedFirstItem.textContent()).toBe(originalSecondName);
 
@@ -329,9 +325,7 @@ test.describe('Shared test-list order', () => {
       page.getByRole('button', { name: 'Save order' }).click(),
     ]);
     await page.reload();
-    const restoredFirstItem = page
-      .getByRole('button', { name: new RegExp(originalFirstTestName ?? '') })
-      .first();
+    const restoredFirstItem = page.getByRole('button', { name: /^(Live|Draft) / }).first();
     await expect(restoredFirstItem).toBeVisible();
     expect(await restoredFirstItem.textContent()).toBe(originalFirstName);
   });
