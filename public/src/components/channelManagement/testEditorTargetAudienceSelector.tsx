@@ -32,9 +32,15 @@ const ContainerSection = styled('div')(({ theme }) => ({
   marginRight: theme.spacing(12),
   marginBottom: theme.spacing(4),
 }));
-const MParticleContainer = styled('div')({
-  display: 'block',
+const MParticleContainer = styled('div')(({ theme }) => ({
+  display: 'flex',
+  flexWrap: 'wrap',
+  gap: theme.spacing(2),
   width: '100%',
+}));
+const MParticleField = styled('div')({
+  display: 'flex',
+  flexDirection: 'column',
 });
 
 interface TestEditorTargetAudienceSelectorProps {
@@ -203,7 +209,7 @@ const TestEditorTargetAudienceSelector: React.FC<TestEditorTargetAudienceSelecto
       </ContainerSection>
       <MParticleContainer>
         {mParticleAudienceEditor && (
-          <>
+          <MParticleField>
             <Heading>mParticle audience ID</Heading>
             <MParticleAudienceEditor
               disabled={isDisabled}
@@ -215,17 +221,17 @@ const TestEditorTargetAudienceSelector: React.FC<TestEditorTargetAudienceSelecto
                 mParticle audience targeting of signed-out users requires minimum article count ≥ 5.
               </Typography>
             )}
-          </>
+          </MParticleField>
         )}
         {mParticleExcludeAudienceEditor && (
-          <>
+          <MParticleField>
             <Heading>mParticle exclusion audience ID</Heading>
             <MParticleAudienceEditor
               disabled={isDisabled}
               mParticleAudience={mParticleExcludeAudienceEditor.mParticleExcludeAudience}
               onChange={mParticleExcludeAudienceEditor.onMParticleExcludeAudienceChange}
             />
-          </>
+          </MParticleField>
         )}
       </MParticleContainer>
     </Container>
