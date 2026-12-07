@@ -199,6 +199,10 @@ const BannerTestEditor: React.FC<ValidatedTestEditorProps<BannerTest>> = ({
     onTestChange((current) => ({ ...current, mParticleAudience }));
   };
 
+  const onMParticleExcludeAudienceChange = (mParticleExcludeAudience?: number): void => {
+    onTestChange((current) => ({ ...current, mParticleExcludeAudience }));
+  };
+
   // Memoize callbacks by variant name to prevent infinite render loops
   // Using refs to store callbacks to avoid dependency issues with useCallback
   const validationCallbacksRef = useRef<Map<string, (isValid: boolean) => void>>(new Map());
@@ -392,6 +396,10 @@ const BannerTestEditor: React.FC<ValidatedTestEditorProps<BannerTest>> = ({
           mParticleAudienceEditor={{
             mParticleAudience: test.mParticleAudience,
             onMParticleAudienceChange: onMParticleAudienceChange,
+          }}
+          mParticleExcludeAudienceEditor={{
+            mParticleExcludeAudience: test.mParticleExcludeAudience,
+            onMParticleExcludeAudienceChange: onMParticleExcludeAudienceChange,
           }}
           mParticleAudienceValidation={
             !(test.mParticleAudience !== undefined && test.signedInStatus !== 'SignedIn') ||
