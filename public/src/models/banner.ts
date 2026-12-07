@@ -69,5 +69,6 @@ export interface BannerTest extends Test {
   deploySchedule?: BannerTestDeploySchedule;
   frontsOnly?: boolean;
   mParticleAudience?: number;
+  mParticleExcludeAudience?: number;
   mParticleTemplates?: string[];
 }
