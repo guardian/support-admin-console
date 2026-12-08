@@ -92,6 +92,7 @@ export const TestsForm = <T extends Test>(
   settingsType: FrontendSettingsType,
   createDefaultTest: (name: string, nickname: string) => T,
   testNamePrefix?: string,
+  transformCopiedTest?: (test: T) => T,
 ): React.FC => {
   return function TestsFormInner() {
     const { testName } = useParams<{ testName?: string }>();
@@ -248,7 +249,8 @@ export const TestsForm = <T extends Test>(
           campaignName,
           methodologies,
         };
-        setTests([...tests, newTest]);
+        const copiedTest = transformCopiedTest ? transformCopiedTest(newTest) : newTest;
+        setTests([...tests, copiedTest]);
         setSelectedTestName(newName);
       }
     };
