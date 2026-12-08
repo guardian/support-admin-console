@@ -5,7 +5,6 @@ import com.gu.i18n.{Country, CountryGroup}
 case class PromoCountryGroup(id: String, name: String, countries: List[String])
 
 object PromoCountryGroups {
-  // shortcut: 0.16 has older country groups. Remove these overrides when the aligned library is published.
   private val europeanCountryCodes = Set("AM", "AZ", "BY", "GE", "IC", "MD", "MK", "TR", "UA")
 
   val all: List[PromoCountryGroup] = List(
