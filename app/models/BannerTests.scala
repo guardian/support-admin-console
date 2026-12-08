@@ -67,6 +67,7 @@ case class BannerTest(
     methodologies: List[Methodology] = defaultMethodologies,
     frontsOnly: Option[Boolean] = None,
     mParticleAudience: Option[Int] = None,
+    mParticleExcludeAudience: Option[Int] = None,
     scheduler: Option[Scheduler] = None,
     mParticleTemplates: Option[List[String]]
 ) extends ChannelTest[BannerTest] derives ConfiguredCodec {
