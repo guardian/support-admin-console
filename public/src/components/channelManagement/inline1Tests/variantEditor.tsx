@@ -49,8 +49,8 @@ const SectionHeader = styled(Typography)(({ theme }) => ({
 }));
 
 const CheckboxContainer = styled('div')(({ theme }) => ({
-  marginTop: theme.spacing(3),
-  marginBottom: theme.spacing(3),
+  marginTop: theme.spacing(2),
+  marginBottom: theme.spacing(2),
 }));
 
 type SupportMessage = Extract<Inline1Message, { type: 'Inline1SupportMessage' }>;
@@ -129,6 +129,7 @@ const SupportMessageEditor: React.FC<MessageEditorProps<SupportMessage>> = ({
   const hasHeaderImage = message.headerImage;
 
   const {
+    setValue,
     trigger,
     control,
     formState: { errors },
@@ -208,6 +209,7 @@ const SupportMessageEditor: React.FC<MessageEditorProps<SupportMessage>> = ({
         heading: '',
         image: undefined,
       });
+      setValue('heading', '', { shouldValidate: true });
     }
   };
 
