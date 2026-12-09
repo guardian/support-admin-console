@@ -61,11 +61,6 @@ type NewsletterData = {
 };
 type SupportCopy = Pick<SupportMessage, 'heading' | 'body'>;
 
-const hasHeadingText = (value: string | undefined): boolean => {
-  const { body } = new DOMParser().parseFromString(value ?? '', 'text/html');
-  return body.textContent.trim() !== '';
-};
-
 const getSupportCopyHelperText = (
   value: string | undefined,
   maxCharacters: number,
@@ -139,13 +134,14 @@ const SupportMessageEditor: React.FC<MessageEditorProps<SupportMessage>> = ({
   });
 
   const validateTextHeading = (heading: string | undefined): string | undefined =>
-    hasHeadingText(heading) ? validateCopy(heading) : EMPTY_ERROR_HELPER_TEXT;
+    heading ? validateCopy(heading) : EMPTY_ERROR_HELPER_TEXT;
 
   useEffect(() => {
     void trigger();
   }, [hasHeaderImage, trigger]);
 
-  const hasRequiredHeading = hasHeaderImage || hasHeadingText(message.heading);
+  const hasRequiredHeading =
+    hasHeaderImage || (message.heading !== undefined && message.heading !== '');
   useEffect(() => {
     setValidationStatusForField(
       'copy',
