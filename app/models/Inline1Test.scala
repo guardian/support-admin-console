@@ -49,7 +49,7 @@ case class Inline1NewsletterMessage(
 ) extends Inline1Message
 
 object Inline1Message {
-  given Configuration = Configuration.default.withDiscriminator("type")
+  given Configuration = Configuration.default.withDiscriminator("type").withDefaults
 }
 
 case class Inline1Variant(
