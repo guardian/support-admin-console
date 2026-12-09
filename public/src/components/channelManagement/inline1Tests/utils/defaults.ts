@@ -14,7 +14,6 @@ export const DEFAULT_MAX_INLINE1_VIEWS: MaxViews = {
 export const getDefaultInline1SupportMessage = (): Inline1Variant['message'] => ({
   type: 'Inline1SupportMessage',
   heading: '',
-  headerImage: false,
   body: '',
   primaryCta: {
     text: 'Support us',

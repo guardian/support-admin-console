@@ -26,7 +26,6 @@ sealed trait Inline1Message derives ConfiguredCodec
 case class Inline1SupportMessage(
     `type`: String = "Inline1SupportMessage",
     heading: Option[String],
-    headerImage: Boolean = false,
     body: String,
     primaryCta: Cta,
     image: Option[ResponsiveImage],
@@ -49,7 +48,7 @@ case class Inline1NewsletterMessage(
 ) extends Inline1Message
 
 object Inline1Message {
-  given Configuration = Configuration.default.withDiscriminator("type").withDefaults
+  given Configuration = Configuration.default.withDiscriminator("type")
 }
 
 case class Inline1Variant(

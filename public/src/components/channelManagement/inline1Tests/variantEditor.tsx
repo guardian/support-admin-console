@@ -126,7 +126,7 @@ const SupportMessageEditor: React.FC<MessageEditorProps<SupportMessage>> = ({
   const setValidationStatusForField = useValidation(onValidationChange);
   const { validateCopy, rteMenuConstraints } = buildCopyFieldConfig(inline1EditorConfig);
   const [hasImage, setHasImage] = useState<boolean>(message.image !== undefined);
-  const hasHeaderImage = message.headerImage;
+  const hasHeaderImage = message.heading === undefined;
 
   const {
     setValue,
@@ -197,7 +197,7 @@ const SupportMessageEditor: React.FC<MessageEditorProps<SupportMessage>> = ({
   const updateHasHeaderImage = (checked: boolean): void => {
     setHasImage(checked);
     if (checked) {
-      onChange({ ...message, headerImage: true, heading: undefined });
+      onChange({ ...message, heading: undefined });
       // Ticked but no image yet: block saving until the image editor reports valid.
       if (message.image === undefined) {
         setValidationStatusForField('image', false);
@@ -205,7 +205,6 @@ const SupportMessageEditor: React.FC<MessageEditorProps<SupportMessage>> = ({
     } else {
       onChange({
         ...message,
-        headerImage: false,
         heading: '',
         image: undefined,
       });
