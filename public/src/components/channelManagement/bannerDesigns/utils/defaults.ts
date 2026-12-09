@@ -27,6 +27,52 @@ export const defaultBannerChoiceCardsDesign: ChoiceCardsDesign = {
   buttonSelectBorderColour: stringToHexColour('017ABC'),
 };
 
+export const newsletterBannerThemeId = 'newsletter-light';
+
+export const applyNewsletterBannerTheme = (design: BannerDesign): BannerDesign => ({
+  ...design,
+  style: undefined,
+  colourTheme: newsletterBannerThemeId,
+  visual: undefined,
+  fonts: undefined,
+  headerImage: {
+    mobileUrl: defaultBannerImage.mobileUrl,
+    tabletUrl: defaultBannerImage.tabletUrl,
+    desktopUrl: defaultBannerImage.desktopUrl,
+    altText: defaultBannerImage.altText,
+  },
+  colours: {
+    basic: {
+      background: stringToHexColour('F3F7FF'),
+      bodyText: stringToHexColour('333333'),
+      headerText: stringToHexColour('121212'),
+      articleCountText: stringToHexColour('000000'),
+      logo: stringToHexColour('000000'),
+    },
+    newsletterBanner: {
+      divider: stringToHexColour('DCDCDC'),
+      actionColor: stringToHexColour('052962'),
+      frequencyIconColor: stringToHexColour('FFFFFF'),
+      emailInputTextColor: stringToHexColour('121212'),
+      emailInputBackgroundColor: stringToHexColour('FFFFFF'),
+      signupButtonBackgroundColor: stringToHexColour('052962'),
+      signupButtonTextColor: stringToHexColour('FFFFFF'),
+      errorColor: stringToHexColour('C70000'),
+      privacyTextColor: stringToHexColour('707070'),
+      toggleActiveColor: stringToHexColour('22874D'),
+      successIconColor: stringToHexColour('58D08B'),
+      browseButtonColor: stringToHexColour('052962'),
+    },
+    closeButton: {
+      default: {
+        text: stringToHexColour('000000'),
+        background: stringToHexColour('E6ECEF'),
+        border: stringToHexColour('E6ECEF'),
+      },
+    },
+  },
+});
+
 export const createDefaultBannerDesign = (name: string): BannerDesign => ({
   name,
   status: 'Draft',

@@ -126,20 +126,76 @@ object TickerDesign {
   })
 }
 
+case class NewsletterBannerColours(
+    divider: Option[HexColour],
+    actionColor: Option[HexColour],
+    frequencyIconColor: Option[HexColour],
+    emailInputTextColor: Option[HexColour],
+    emailInputBackgroundColor: Option[HexColour],
+    emailInputBorderColor: Option[HexColour],
+    signupButtonBackgroundColor: Option[HexColour],
+    signupButtonTextColor: Option[HexColour],
+    errorColor: Option[HexColour],
+    privacyTextColor: Option[HexColour],
+    borderColor: Option[HexColour],
+    toggleActiveColor: Option[HexColour],
+    successIconColor: Option[HexColour],
+    browseButtonColor: Option[HexColour]
+)
+
+object NewsletterBannerColours {
+  implicit val encoder: Encoder.AsObject[NewsletterBannerColours] =
+    io.circe.generic.semiauto
+      .deriveEncoder[NewsletterBannerColours]
+      .mapJsonObject(_.filter { case (_, value) => !value.isNull })
+  implicit val decoder: Decoder[NewsletterBannerColours] =
+    io.circe.generic.semiauto.deriveDecoder[NewsletterBannerColours]
+}
+
+sealed trait DesignColours
+
 case class BannerDesignColours(
     basic: BannerDesignBasicColours,
     highlightedText: BannerDesignHighlightedTextColours,
     primaryCta: CtaDesign,
     secondaryCta: CtaDesign,
     closeButton: CtaDesign,
-    ticker: TickerDesign
-)
+    ticker: TickerDesign,
+    newsletterBanner: Option[NewsletterBannerColours] = None
+) extends DesignColours
 
 object BannerDesignColours {
   import io.circe.generic.auto._
 
-  implicit val encoder: Encoder[BannerDesignColours] = io.circe.generic.semiauto.deriveEncoder[BannerDesignColours]
+  implicit val encoder: Encoder.AsObject[BannerDesignColours] =
+    io.circe.generic.semiauto
+      .deriveEncoder[BannerDesignColours]
+      .mapJsonObject(_.filter { case (key, value) => key != "newsletterBanner" || !value.isNull })
   implicit val decoder: Decoder[BannerDesignColours] = io.circe.generic.semiauto.deriveDecoder[BannerDesignColours]
+}
+
+case class NewsletterBannerDesignColours(
+    basic: BannerDesignBasicColours,
+    newsletterBanner: NewsletterBannerColours,
+    closeButton: CtaDesign
+) extends DesignColours
+
+object DesignColours {
+  import io.circe.generic.auto._
+
+  private val newsletterEncoder: Encoder.AsObject[NewsletterBannerDesignColours] =
+    io.circe.generic.semiauto.deriveEncoder[NewsletterBannerDesignColours]
+  private val newsletterDecoder: Decoder[NewsletterBannerDesignColours] =
+    io.circe.generic.semiauto.deriveDecoder[NewsletterBannerDesignColours]
+
+  implicit val encoder: Encoder[DesignColours] = Encoder.instance {
+    case colours: BannerDesignColours           => BannerDesignColours.encoder(colours)
+    case colours: NewsletterBannerDesignColours => newsletterEncoder(colours)
+  }
+  implicit val decoder: Decoder[DesignColours] =
+    BannerDesignColours.decoder
+      .map(identity[DesignColours])
+      .or(newsletterDecoder.map(identity[DesignColours]))
 }
 
 case class BannerDesign(
@@ -149,7 +205,7 @@ case class BannerDesign(
     status: BannerDesignStatus,
     visual: Option[BannerDesignVisual],
     headerImage: Option[HeaderImage],
-    colours: BannerDesignColours,
+    colours: DesignColours,
     lockStatus: Option[LockStatus],
     fonts: Option[Fonts]
 )
@@ -158,5 +214,11 @@ object BannerDesign {
   import io.circe.generic.auto._
 
   implicit val encoder: Encoder[BannerDesign] = io.circe.generic.semiauto.deriveEncoder[BannerDesign]
-  implicit val decoder: Decoder[BannerDesign] = io.circe.generic.semiauto.deriveDecoder[BannerDesign]
+  implicit val decoder: Decoder[BannerDesign] = io.circe.generic.semiauto
+    .deriveDecoder[BannerDesign]
+    .ensure(
+      design =>
+        !design.colours.isInstanceOf[NewsletterBannerDesignColours] || design.colourTheme.contains("newsletter-light"),
+      "Newsletter colours require the newsletter-light theme"
+    )
 }
