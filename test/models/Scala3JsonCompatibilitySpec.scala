@@ -68,6 +68,72 @@ class Scala3JsonCompatibilitySpec extends AnyFlatSpec with Matchers with EitherV
 
     encoded.as[BannerDesign].value shouldBe design
     encoded.hcursor.get[String]("status").value shouldBe "Live"
+    encoded.hcursor.downField("colours").downField("newsletterBanner").succeeded shouldBe false
+  }
+
+  it should "preserve newsletter colours while omitting absent optional colours" in {
+    val colour = """{"r":"05","g":"29","b":"62","kind":"hex"}"""
+    val json = parse(s"""{"actionColor":$colour,"divider":$colour}""").value
+    val newsletterColours = json.as[NewsletterBannerColours].value
+
+    newsletterColours.asJson shouldBe json
+    newsletterColours.asJson.as[NewsletterBannerColours].value shouldBe newsletterColours
+
+    val hex = HexColour("05", "29", "62", "hex")
+    val cta = CtaDesign(CtaStateDesign(hex, hex, None))
+    val design = BannerDesign(
+      name = "newsletter",
+      style = None,
+      colourTheme = Some("newsletter-stakes"),
+      status = BannerDesignStatus.Draft,
+      visual = None,
+      headerImage = None,
+      colours = BannerDesignColours(
+        BannerDesignBasicColours(hex, hex, hex, hex, hex),
+        BannerDesignHighlightedTextColours(hex, hex),
+        cta,
+        cta,
+        cta,
+        TickerDesign(hex, hex, Some(hex), Some(hex), Some(hex)),
+        Some(newsletterColours)
+      ),
+      lockStatus = None,
+      fonts = None
+    )
+    val encoded = design.asJson
+    encoded.hcursor.downField("colours").downField("newsletterBanner").focus shouldBe Some(json)
+    encoded.as[BannerDesign].value shouldBe design
+  }
+
+  it should "round-trip the separate newsletter schema without unused colours" in {
+    val hex = HexColour("05", "29", "62", "hex")
+    val cta = CtaDesign(CtaStateDesign(hex, hex, None))
+    val newsletterColours =
+      parse("""{"actionColor":{"r":"05","g":"29","b":"62","kind":"hex"}}""").value
+        .as[NewsletterBannerColours]
+        .value
+    val design = BannerDesign(
+      name = "newsletter",
+      style = None,
+      colourTheme = Some("newsletter-light"),
+      status = BannerDesignStatus.Draft,
+      visual = None,
+      headerImage = None,
+      colours = NewsletterBannerDesignColours(
+        BannerDesignBasicColours(hex, hex, hex, hex, hex),
+        newsletterColours,
+        cta
+      ),
+      lockStatus = None,
+      fonts = None
+    )
+    val json = design.asJson
+    val colours = json.hcursor.downField("colours")
+    List("highlightedText", "primaryCta", "secondaryCta", "ticker").foreach { field =>
+      colours.downField(field).succeeded shouldBe false
+    }
+    json.as[BannerDesign].value shouldBe design
+    json.mapObject(_.add("colourTheme", io.circe.Json.fromString("other"))).as[BannerDesign].isLeft shouldBe true
   }
 
   "configured choice card codecs" should "preserve product discriminators and enum values" in {

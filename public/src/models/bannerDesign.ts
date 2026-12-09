@@ -38,6 +38,23 @@ export interface TickerDesign {
   goalColour: HexColour; //new
 }
 
+export interface NewsletterBannerColours {
+  divider?: HexColour;
+  actionColor?: HexColour;
+  frequencyIconColor?: HexColour;
+  emailInputTextColor?: HexColour;
+  emailInputBackgroundColor?: HexColour;
+  emailInputBorderColor?: HexColour;
+  signupButtonBackgroundColor?: HexColour;
+  signupButtonTextColor?: HexColour;
+  errorColor?: HexColour;
+  privacyTextColor?: HexColour;
+  borderColor?: HexColour;
+  toggleActiveColor?: HexColour;
+  successIconColor?: HexColour;
+  browseButtonColor?: HexColour;
+}
+
 export type BannerDesignHeaderImage = ResponsiveImage;
 
 export interface BannerDesignImage extends BannerDesignHeaderImage {
@@ -66,6 +83,22 @@ export interface Font {
   size?: FontSize;
 }
 
+export interface StandardBannerDesignColours {
+  basic: BasicColours;
+  newsletterBanner?: NewsletterBannerColours;
+  highlightedText: HighlightedTextColours;
+  primaryCta: CtaDesign;
+  secondaryCta: CtaDesign;
+  closeButton: CtaDesign;
+  ticker: TickerDesign;
+}
+
+export interface NewsletterBannerDesignColours {
+  basic: BasicColours;
+  newsletterBanner: NewsletterBannerColours;
+  closeButton: CtaDesign;
+}
+
 export type BannerDesignProps = {
   style?: string;
   colourTheme?: string;
@@ -74,14 +107,7 @@ export type BannerDesignProps = {
   fonts?: {
     heading?: Font;
   };
-  colours: {
-    basic: BasicColours;
-    highlightedText: HighlightedTextColours;
-    primaryCta: CtaDesign;
-    secondaryCta: CtaDesign;
-    closeButton: CtaDesign;
-    ticker: TickerDesign;
-  };
+  colours: StandardBannerDesignColours | NewsletterBannerDesignColours;
 };
 
 export type Status = 'Live' | 'Draft';

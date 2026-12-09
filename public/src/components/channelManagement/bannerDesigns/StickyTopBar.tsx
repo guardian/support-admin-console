@@ -22,6 +22,7 @@ import LiveSwitch from '../../shared/liveSwitch';
 import { LockStatus } from '../helpers/shared';
 import { BannerDesignPreview } from './BannerDesignPreview';
 import { LockDetails } from './LockDetails';
+import { newsletterBannerThemeId } from './utils/defaults';
 
 const Container = styled('header')(({ theme }) => ({
   display: 'flex',
@@ -213,7 +214,9 @@ const StickyTopBar: React.FC<Props> = ({
               </Button>
             </>
           )}
-          <BannerDesignPreview design={design} />
+          {design.colourTheme !== newsletterBannerThemeId && (
+            <BannerDesignPreview design={design} />
+          )}
         </LockContainer>
       </ButtonsContainer>
     </Container>

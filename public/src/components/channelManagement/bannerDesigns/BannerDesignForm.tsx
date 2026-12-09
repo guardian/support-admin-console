@@ -14,8 +14,14 @@ import { BannerDesignUsage } from './BannerDesignUsage';
 import { BannerVisualEditor } from './BannerVisualEditor';
 import { HeaderImageEditor } from './HeaderImageEditor';
 import { HeadlineSizeEditor } from './HeadlineSizeEditor';
+import NewsletterBannerPreview from './NewsletterBannerPreview';
 import PaletteSelector, { SelectedPalette } from './PaletteSelector';
 import type { ThemeColours } from './utils/colourThemes';
+import {
+  applyNewsletterBannerTheme,
+  createDefaultBannerDesign,
+  newsletterBannerThemeId,
+} from './utils/defaults';
 
 type Props = {
   design: BannerDesign;
@@ -86,15 +92,38 @@ const BannerDesignForm: React.FC<Props> = ({
   isDisabled,
   onChange,
 }: Props) => {
+  const isNewsletter = design.colourTheme === newsletterBannerThemeId;
+
   const onValidationChange = (fieldName: string, isValid: boolean): void => {
     setValidationStatus(fieldName, isValid);
   };
 
   const onVisualChange = (visual?: BannerDesignVisual): void => {
+    if (isNewsletter) {
+      const defaults = createDefaultBannerDesign(design.name);
+      setValidationStatus('colourTheme', false);
+      onChange({
+        ...design,
+        visual,
+        headerImage: undefined,
+        fonts: defaults.fonts,
+        style: undefined,
+        colourTheme: undefined,
+        colours: defaults.colours,
+      });
+      return;
+    }
     onChange({
       ...design,
       visual,
     });
+  };
+
+  const onNewsletterSelected = (): void => {
+    setValidationStatus('visual.image', true);
+    setValidationStatus('BannerHeaderImage', true);
+    setValidationStatus('colourTheme', true);
+    onChange(applyNewsletterBannerTheme(design));
   };
 
   const onHeaderImageChange = (headerImage?: BannerDesignHeaderImage): void => {
@@ -209,44 +238,54 @@ const BannerDesignForm: React.FC<Props> = ({
           <>
             <BannerVisualEditor
               visual={design.visual}
+              isNewsletter={isNewsletter}
               isDisabled={isDisabled}
               onValidationChange={onValidationChange}
               onChange={onVisualChange}
+              onNewsletterSelected={onNewsletterSelected}
             />
-            <PaletteSelector
-              key={`${design.style}-${design.colourTheme}-${design.visual?.kind}`}
-              onChange={applySelectedPalette}
-              initialStyleId={design.style}
-              initialThemeId={design.colourTheme}
-              visualKind={design.visual?.kind ?? 'Image'}
-              isDisabled={isDisabled}
-            />
+            {isNewsletter ? (
+              <NewsletterBannerPreview design={design} />
+            ) : (
+              <PaletteSelector
+                key={`${design.style}-${design.colourTheme}-${design.visual?.kind}`}
+                onChange={applySelectedPalette}
+                initialStyleId={design.style}
+                initialThemeId={design.colourTheme}
+                visualKind={design.visual?.kind ?? 'Image'}
+                isDisabled={isDisabled}
+              />
+            )}
           </>
         </AccordionDetails>
       </StyledAccordion>
 
-      <StyledAccordion>
-        <SectionHeader expandIcon={<ExpandMoreIcon />}>Header image</SectionHeader>
-        <AccordionDetails>
-          <HeaderImageEditor
-            headerImage={design.headerImage}
-            isDisabled={isDisabled}
-            onValidationChange={onValidationChange}
-            onChange={onHeaderImageChange}
-          />
-        </AccordionDetails>
-      </StyledAccordion>
+      {!isNewsletter && (
+        <>
+          <StyledAccordion>
+            <SectionHeader expandIcon={<ExpandMoreIcon />}>Header image</SectionHeader>
+            <AccordionDetails>
+              <HeaderImageEditor
+                headerImage={design.headerImage}
+                isDisabled={isDisabled}
+                onValidationChange={onValidationChange}
+                onChange={onHeaderImageChange}
+              />
+            </AccordionDetails>
+          </StyledAccordion>
 
-      <StyledAccordion>
-        <SectionHeader expandIcon={<ExpandMoreIcon />}>Headline Size</SectionHeader>
-        <AccordionDetails>
-          <HeadlineSizeEditor
-            headerSize={design.fonts?.heading?.size}
-            isDisabled={isDisabled}
-            onChange={onHeadlineSizeChange}
-          />
-        </AccordionDetails>
-      </StyledAccordion>
+          <StyledAccordion>
+            <SectionHeader expandIcon={<ExpandMoreIcon />}>Headline Size</SectionHeader>
+            <AccordionDetails>
+              <HeadlineSizeEditor
+                headerSize={design.fonts?.heading?.size}
+                isDisabled={isDisabled}
+                onChange={onHeadlineSizeChange}
+              />
+            </AccordionDetails>
+          </StyledAccordion>
+        </>
+      )}
     </Container>
   );
 };
