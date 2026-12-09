@@ -28,6 +28,7 @@ class Inline1TestSpec extends AnyFlatSpec with Matchers with EitherValues {
         """{
             "type":"Inline1SupportMessage",
             "heading":"Support us",
+            "headerImage":false,
             "body":"Body",
             "primaryCta":{"text":"Support","baseUrl":"https://support.theguardian.com"},
             "image":{"mobileUrl":"mobile.jpg","tabletUrl":"tablet.jpg","desktopUrl":"desktop.jpg"},
