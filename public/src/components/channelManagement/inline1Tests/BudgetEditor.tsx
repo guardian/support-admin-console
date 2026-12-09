@@ -1,6 +1,7 @@
 import { InputAdornment, TextField, Typography } from '@mui/material';
 import { styled } from '@mui/material/styles';
 import React, { useEffect, useState } from 'react';
+import { fetchSlotSpend } from '../../../utils/requests';
 
 const Container = styled('div')({
   marginTop: 16,
@@ -14,11 +15,17 @@ const Heading = styled(Typography)(({ theme }) => ({
   marginBottom: theme.spacing(1),
 }));
 
+const Spend = styled('div')(() => ({
+  fontSize: 16,
+  fontWeight: 500,
+}));
+
 interface BudgetEditorProps {
   selectedBudget?: number;
   onBudgetChange: (budget: number | undefined) => void;
   onValidationChange: (isValid: boolean) => void;
   isDisabled: boolean;
+  testName: string;
 }
 
 const BudgetEditor: React.FC<BudgetEditorProps> = ({
@@ -26,8 +33,10 @@ const BudgetEditor: React.FC<BudgetEditorProps> = ({
   onBudgetChange,
   onValidationChange,
   isDisabled,
+  testName,
 }) => {
   const [inputValue, setInputValue] = useState(selectedBudget?.toString() ?? '');
+  const [spend, setSpend] = useState<number>(0);
 
   const parsedBudget = Number(inputValue);
   const isBlank = inputValue.trim() === '';
@@ -36,6 +45,10 @@ const BudgetEditor: React.FC<BudgetEditorProps> = ({
   useEffect(() => {
     onValidationChange(!hasError);
   }, [hasError, onValidationChange]);
+
+  useEffect(() => {
+    void fetchSlotSpend('inline1', testName).then((result) => setSpend(result.spend));
+  }, [testName]);
 
   const updateBudget = (value: string): void => {
     setInputValue(value);
@@ -49,7 +62,7 @@ const BudgetEditor: React.FC<BudgetEditorProps> = ({
 
   return (
     <Container>
-      <Heading>Budget(in GBP /£)</Heading>
+      <Heading>Budget (in £s)</Heading>
       <TextField
         aria-label="Budget in GBP"
         value={inputValue}
@@ -64,6 +77,10 @@ const BudgetEditor: React.FC<BudgetEditorProps> = ({
         disabled={isDisabled}
         size="small"
       />
+      <div>
+        <Heading>Total spend so far:</Heading>
+        <Spend sx={{ color: spend < parsedBudget ? 'success.main' : 'error.main' }}>£{spend}</Spend>
+      </div>
     </Container>
   );
 };
