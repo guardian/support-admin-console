@@ -48,6 +48,11 @@ const SectionHeader = styled(Typography)(({ theme }) => ({
   fontWeight: 500,
 }));
 
+const CheckboxContainer = styled('div')(({ theme }) => ({
+  marginTop: theme.spacing(3),
+  marginBottom: theme.spacing(3),
+}));
+
 type SupportMessage = Extract<Inline1Message, { type: 'Inline1SupportMessage' }>;
 type NewsletterMessage = Extract<Inline1Message, { type: 'Inline1NewsletterMessage' }>;
 type NewsletterData = {
@@ -55,6 +60,11 @@ type NewsletterData = {
   status: string;
 };
 type SupportCopy = Pick<SupportMessage, 'heading' | 'body'>;
+
+const hasHeadingText = (value: string | undefined): boolean => {
+  const { body } = new DOMParser().parseFromString(value ?? '', 'text/html');
+  return body.textContent.trim() !== '';
+};
 
 const getSupportCopyHelperText = (
   value: string | undefined,
@@ -116,9 +126,9 @@ const SupportMessageEditor: React.FC<MessageEditorProps<SupportMessage>> = ({
   const setValidationStatusForField = useValidation(onValidationChange);
   const { validateCopy, rteMenuConstraints } = buildCopyFieldConfig(inline1EditorConfig);
   const [hasImage, setHasImage] = useState<boolean>(message.image !== undefined);
+  const hasHeaderImage = message.headerImage;
 
   const {
-    handleSubmit,
     trigger,
     control,
     formState: { errors },
@@ -127,14 +137,28 @@ const SupportMessageEditor: React.FC<MessageEditorProps<SupportMessage>> = ({
     defaultValues: { heading: message.heading, body: message.body },
   });
 
-  // Validate the initial values once on mount; mode: 'onChange' only validates after a change.
-  useEffect(() => {
-    void trigger();
-  }, [trigger]);
+  const validateTextHeading = (heading: string | undefined): string | undefined =>
+    hasHeadingText(heading) ? validateCopy(heading) : EMPTY_ERROR_HELPER_TEXT;
 
   useEffect(() => {
-    setValidationStatusForField('copy', errors.heading === undefined && errors.body === undefined);
-  }, [errors.heading, errors.body, setValidationStatusForField]);
+    void trigger();
+  }, [hasHeaderImage, trigger]);
+
+  const hasRequiredHeading = hasHeaderImage || hasHeadingText(message.heading);
+  useEffect(() => {
+    setValidationStatusForField(
+      'copy',
+      hasRequiredHeading &&
+        (hasHeaderImage || errors.heading === undefined) &&
+        errors.body === undefined,
+    );
+  }, [
+    hasRequiredHeading,
+    hasHeaderImage,
+    errors.heading,
+    errors.body,
+    setValidationStatusForField,
+  ]);
 
   useEffect(() => {
     if (!hasImage) {
@@ -153,10 +177,6 @@ const SupportMessageEditor: React.FC<MessageEditorProps<SupportMessage>> = ({
     [setValidationStatusForField],
   );
 
-  const updateCopy = ({ heading, body }: SupportCopy): void => {
-    onChange({ ...message, heading, body });
-  };
-
   const updateImage = (image: ResponsiveImage): void => {
     onChange({ ...message, image });
   };
@@ -170,6 +190,24 @@ const SupportMessageEditor: React.FC<MessageEditorProps<SupportMessage>> = ({
       }
     } else {
       onChange({ ...message, image: undefined });
+    }
+  };
+
+  const updateHasHeaderImage = (checked: boolean): void => {
+    setHasImage(checked);
+    if (checked) {
+      onChange({ ...message, headerImage: true, heading: undefined });
+      // Ticked but no image yet: block saving until the image editor reports valid.
+      if (message.image === undefined) {
+        setValidationStatusForField('image', false);
+      }
+    } else {
+      onChange({
+        ...message,
+        headerImage: false,
+        heading: '',
+        image: undefined,
+      });
     }
   };
 
@@ -203,29 +241,51 @@ const SupportMessageEditor: React.FC<MessageEditorProps<SupportMessage>> = ({
     <Container>
       <Section>
         <SectionHeader variant="h4">Supporter revenue message content</SectionHeader>
+
+        <CheckboxContainer>
+          <FormControlLabel
+            control={
+              <Checkbox
+                checked={hasHeaderImage}
+                onChange={(e) => updateHasHeaderImage(e.target.checked)}
+                disabled={isDisabled}
+              />
+            }
+            label="Replace heading with image"
+          />
+        </CheckboxContainer>
+
         <Controller
           name="heading"
           control={control}
-          rules={{ required: EMPTY_ERROR_HELPER_TEXT, validate: validateCopy }}
-          render={({ field }) => (
-            <RichTextEditorSingleLine
-              error={errors.heading !== undefined}
-              helperText={getSupportCopyHelperText(
-                field.value,
-                48,
-                errors.heading?.message ?? errors.heading?.type,
-              )}
-              copyData={field.value}
-              updateCopy={(value) => {
-                field.onChange(value);
-                void handleSubmit(updateCopy)();
-              }}
-              name="heading"
-              label="Heading"
-              disabled={isDisabled}
-              rteMenuConstraints={rteMenuConstraints}
-            />
-          )}
+          rules={{
+            validate: (value) => (hasHeaderImage ? undefined : validateTextHeading(value)),
+          }}
+          render={({ field }) =>
+            hasHeaderImage ? (
+              <></>
+            ) : (
+              <RichTextEditorSingleLine
+                error={errors.heading !== undefined}
+                helperText={getSupportCopyHelperText(
+                  field.value,
+                  48,
+                  errors.heading?.message ?? errors.heading?.type,
+                )}
+                copyData={field.value}
+                updateCopy={(value) => {
+                  field.onChange(value ?? '');
+                  if (validateTextHeading(value) === undefined) {
+                    onChange({ ...message, heading: value });
+                  }
+                }}
+                name="heading"
+                label="Heading"
+                disabled={isDisabled}
+                rteMenuConstraints={rteMenuConstraints}
+              />
+            )
+          }
         />
 
         <Controller
@@ -242,8 +302,11 @@ const SupportMessageEditor: React.FC<MessageEditorProps<SupportMessage>> = ({
               )}
               copyData={field.value}
               updateCopy={(value) => {
-                field.onChange(value);
-                void handleSubmit(updateCopy)();
+                const body = value ?? '';
+                field.onChange(body);
+                if (body && validateCopy(body) === undefined) {
+                  onChange({ ...message, body });
+                }
               }}
               name="body"
               label="Body"
@@ -271,7 +334,7 @@ const SupportMessageEditor: React.FC<MessageEditorProps<SupportMessage>> = ({
             <Checkbox
               checked={hasImage}
               onChange={(e) => updateHasImage(e.target.checked)}
-              disabled={isDisabled}
+              disabled={isDisabled || hasHeaderImage}
             />
           }
           label="Include an image"
