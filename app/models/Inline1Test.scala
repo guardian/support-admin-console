@@ -25,7 +25,7 @@ case class Inline1SupportMessageDesign(
 sealed trait Inline1Message derives ConfiguredCodec
 case class Inline1SupportMessage(
     `type`: String = "Inline1SupportMessage",
-    heading: String,
+    heading: Option[String],
     body: String,
     primaryCta: Cta,
     image: Option[ResponsiveImage],

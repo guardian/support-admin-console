@@ -24,7 +24,7 @@ interface Inline1SupportMessageDesign {
 
 interface Inline1SupportMessage {
   type: 'Inline1SupportMessage';
-  heading: string;
+  heading?: string;
   body: string;
   primaryCta: Cta;
   image?: ResponsiveImage;
