@@ -8,17 +8,18 @@ import org.scalatest.matchers.should.Matchers
 import scala.jdk.CollectionConverters._
 
 class Inline1PerformanceDataSpec extends AnyFlatSpec with Matchers {
-  "Inline1 performance query" should "use the slot spend table and named parameters" in {
-    val sql = Inline1PerformanceData.query
+  private val warehouseChannel = "ACQUISITIONS_INLINE"
+
+  "Inline1 performance query" should "use the slot spend table, named test parameter and supplied channel" in {
+    val sql = Inline1PerformanceData.query(warehouseChannel)
     sql should include("`datatech-platform-prod.intermediate.slot_spend_hourly`")
     sql should include("test_name = @testName")
-    sql should include("channel = @channel")
+    sql should include(s"channel = '$warehouseChannel'")
     sql should not include "fact_holding_acquisition"
-    Inline1PerformanceData.warehouseChannel shouldBe "ACQUISITIONS_INLINE"
   }
 
   it should "return views and total spend grouped by date, channel and test" in {
-    val sql = Inline1PerformanceData.query
+    val sql = Inline1PerformanceData.query(warehouseChannel)
     sql should include("date_hour,")
     sql should include("channel,")
     sql should include("test_name,")
