@@ -33,7 +33,6 @@ class SlotSpendController(
 
   def getSlotSpend(channel: String, testName: String): Action[AnyContent] = authAction.async { request =>
     run {
-      logger.info("getSlotSpend")
       channel.toLowerCase match {
         case "inline1" =>
           dynamo

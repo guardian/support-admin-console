@@ -26,7 +26,6 @@ class DynamoSlotSpend(client: DynamoDbClient, stage: String) extends DynamoServi
   protected val tableName = s"slot-spend-$stage"
 
   def getSpend(channel: Channel, testName: String): ZIO[Any, DynamoError, SlotSpend] = {
-    logger.info(s"requesting ${channel.toString}, $testName")
     get(
       QueryRequest.builder
         .tableName(tableName)
