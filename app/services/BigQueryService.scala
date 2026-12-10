@@ -80,6 +80,22 @@ class BigQueryService(bigQuery: BigQuery) extends LazyLogging {
     }
   }
 
+  private def toBigQueryInline1PerformanceResult(row: FieldValueList): BigQueryInline1PerformanceResult = {
+    val bigQueryResult = BigQueryInline1PerformanceResult(
+      row.get("date_hour").getStringValue,
+      row.get("channel").getStringValue,
+      row.get("test_name").getStringValue,
+      row.get("views").getStringValue,
+      row.get("total_spend").getStringValue
+    )
+    logger.debug(bigQueryResult.toString)
+    bigQueryResult
+  }
+
+  private def getBigQueryInline1PerformanceResult(result: TableResult): List[BigQueryInline1PerformanceResult] = {
+    result.getValues.asScala.map(toBigQueryInline1PerformanceResult).toList
+  }
+
   def getInline1PerformanceData(
       testName: String,
       channel: String,
@@ -91,11 +107,7 @@ class BigQueryService(bigQuery: BigQuery) extends LazyLogging {
         query,
         testName,
         Map("channel" -> QueryParameterValue.string(Inline1PerformanceData.warehouseChannel))
-      ).flatMap { result =>
-        attemptBlocking {
-          result.iterateAll().asScala.map(Inline1PerformanceData.fromRow).toList
-        }.mapError(error => BigQueryError(error.toString))
-      }
+      ).map(result => getBigQueryInline1PerformanceResult(result))
     }
   }
 }

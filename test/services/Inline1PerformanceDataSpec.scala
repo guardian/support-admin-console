@@ -17,26 +17,36 @@ class Inline1PerformanceDataSpec extends AnyFlatSpec with Matchers {
     Inline1PerformanceData.warehouseChannel shouldBe "ACQUISITIONS_INLINE"
   }
 
-  it should "return hourly impressions and spend using the source column names" in {
+  it should "return views and total spend grouped by date, channel and test" in {
     val sql = Inline1PerformanceData.query
-    sql should include("TIMESTAMP_TRUNC(TIMESTAMP(date_hour), HOUR, 'UTC')")
-    sql should include("SUM(COALESCE(views, 0)) AS impressions")
-    sql should include("SUM(COALESCE(total_spend, 0)) AS spend")
-    sql should include("GROUP BY 1")
+    sql should include("date_hour,")
+    sql should include("channel,")
+    sql should include("test_name,")
+    sql should include("SUM(COALESCE(views, 0)) AS views")
+    sql should include("SUM(COALESCE(total_spend, 0)) AS total_spend")
+    sql should include("GROUP BY 1,2,3")
     sql should include("ORDER BY 1")
   }
 
   "fromRow" should "map query results to a separate Inline1 performance sample" in {
     val fields = FieldList.of(
-      Field.of("timestamp", StandardSQLTypeName.INT64),
-      Field.of("impressions", StandardSQLTypeName.INT64),
-      Field.of("spend", StandardSQLTypeName.FLOAT64)
+      Field.of("date_hour", StandardSQLTypeName.TIMESTAMP),
+      Field.of("channel", StandardSQLTypeName.STRING),
+      Field.of("test_name", StandardSQLTypeName.STRING),
+      Field.of("views", StandardSQLTypeName.INT64),
+      Field.of("total_spend", StandardSQLTypeName.FLOAT64)
     )
-    val values = List("1796083200000", "12000", "24.50")
+    val values = List("1796083200.000000", "ACQUISITIONS_INLINE", "inline1-test", "12000", "24.50")
       .map(value => FieldValue.of(FieldValue.Attribute.PRIMITIVE, value))
       .asJava
     val row = FieldValueList.of(values, fields)
 
-    Inline1PerformanceData.fromRow(row) shouldBe BigQueryInline1PerformanceResult(1796083200000L, 12000L, 24.5)
+    Inline1PerformanceData.fromRow(row) shouldBe BigQueryInline1PerformanceResult(
+      dateHour = "1796083200.000000",
+      channel = "ACQUISITIONS_INLINE",
+      testName = "inline1-test",
+      views = "12000",
+      totalSpend = "24.50"
+    )
   }
 }
