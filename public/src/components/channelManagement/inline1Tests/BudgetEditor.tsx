@@ -1,4 +1,4 @@
-import { InputAdornment, TextField, Typography } from '@mui/material';
+import { Chip, InputAdornment, TextField, Typography } from '@mui/material';
 import { styled } from '@mui/material/styles';
 import React, { useEffect, useState } from 'react';
 import { fetchSlotSpend } from '../../../utils/requests';
@@ -15,7 +15,7 @@ const Heading = styled(Typography)(({ theme }) => ({
   marginBottom: theme.spacing(1),
 }));
 
-const Spend = styled('div')(() => ({
+const Spend = styled(Chip)(() => ({
   fontSize: 16,
   fontWeight: 500,
 }));
@@ -79,7 +79,7 @@ const BudgetEditor: React.FC<BudgetEditorProps> = ({
       />
       <div>
         <Heading>Total spend so far:</Heading>
-        <Spend sx={{ color: spend < parsedBudget ? 'success.main' : 'error.main' }}>£{spend}</Spend>
+        <Spend label={`£${spend}`} color={spend < parsedBudget ? 'success' : 'error'} />
       </div>
     </Container>
   );
