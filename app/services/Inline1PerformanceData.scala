@@ -4,9 +4,8 @@ import com.google.cloud.bigquery.FieldValueList
 import models.BigQueryInline1PerformanceResult
 
 object Inline1PerformanceData {
-  val warehouseChannel: String = "ACQUISITIONS_INLINE"
 
-  val query: String = """SELECT
+  def query(channelInQuery: String) = s"""SELECT
     date_hour,
     channel,
     test_name,
@@ -14,7 +13,7 @@ object Inline1PerformanceData {
     SUM(COALESCE(total_spend, 0)) AS total_spend
   FROM `datatech-platform-prod.intermediate.slot_spend_hourly`
   WHERE test_name = @testName
-    AND channel = @channel
+    AND channel = '$channelInQuery'
   GROUP BY 1,2,3
   ORDER BY 1
   """

@@ -74,7 +74,7 @@ class BigQueryService(bigQuery: BigQuery) extends LazyLogging {
   }
 
   def getLTV3Data(testName: String, channel: String, stage: String): ZIO[Any, BigQueryError, List[BigQueryResult]] = {
-    ZIO.fromEither(BigQueryService.buildLTV3Query(channel)).flatMap { query =>
+    ZIO.fromEither(BigQueryService.buildQuery(channel)).flatMap { query =>
       logger.info(s"Running LTV3 query for test '$testName' on channel '$channel' in '$stage'")
       runQuery(query, testName).map(result => getBigQueryResult(result))
     }
@@ -101,37 +101,27 @@ class BigQueryService(bigQuery: BigQuery) extends LazyLogging {
       channel: String,
       stage: String
   ): ZIO[Any, BigQueryError, List[BigQueryInline1PerformanceResult]] = {
-    ZIO.fromEither(BigQueryService.buildInline1PerformanceQuery(channel)).flatMap { query =>
+    ZIO.fromEither(BigQueryService.buildQuery(channel)).flatMap { query =>
       logger.info(s"Running Inline1 performance query for test '$testName' on channel '$channel' in '$stage'")
       runQuery(
         query,
         testName,
-        Map("channel" -> QueryParameterValue.string(Inline1PerformanceData.warehouseChannel))
       ).map(result => getBigQueryInline1PerformanceResult(result))
     }
   }
 }
 
 object BigQueryService {
-  def buildQuery(channel: String): Either[BigQueryError, String] =
-    channel match {
-      case "Inline1" => Right(Inline1PerformanceData.query)
-      case _         => buildLTV3Query(channel)
-    }
 
-  private[services] def buildLTV3Query(channel: String): Either[BigQueryError, String] =
+  def buildQuery(channel: String): Either[BigQueryError, String] =
     channel match {
       case "Epic"    => Right(querySql("ACQUISITIONS_EPIC"))
       case "Banner1" => Right(querySql("ACQUISITIONS_ENGAGEMENT_BANNER"))
       case "Banner2" => Right(querySql("ACQUISITIONS_SUBSCRIPTIONS_BANNER"))
+      case "Inline1" => Right(Inline1PerformanceData.query("ACQUISITIONS_INLINE"))
       case other     => Left(BigQueryError(s"Unsupported channel: $other"))
     }
-
-  private[services] def buildInline1PerformanceQuery(channel: String): Either[BigQueryError, String] =
-    channel match {
-      case "Inline1" => Right(Inline1PerformanceData.query)
-      case other     => Left(BigQueryError(s"Unsupported channel: $other"))
-    }
+  
 
   private def querySql(channelInQuery: String): String =
     s"""SELECT
