@@ -4,6 +4,7 @@ import com.gu.googleauth.AuthAction
 import com.typesafe.scalalogging.LazyLogging
 import io.circe.syntax.EncoderOps
 import models.Channel
+import models.DynamoErrors.DynamoNotFoundError
 import play.api.mvc.{AbstractController, Action, ActionBuilder, AnyContent, ControllerComponents, Result}
 import services.DynamoSlotSpend
 import utils.Circe.noNulls
@@ -38,6 +39,9 @@ class SlotSpendController(
           dynamo
             .getSpend(Channel.Inline1, testName)
             .map(data => Ok(noNulls(data.asJson)))
+            .catchSome { case DynamoNotFoundError(_) =>
+              ZIO.succeed(NotFound(s"No spend data found for $channel test $testName"))
+            }
         case _ =>
           logger.warn(s"Channel $channel does not have SlotSpend data")
           ZIO.succeed(BadRequest("unsupported channel"))
