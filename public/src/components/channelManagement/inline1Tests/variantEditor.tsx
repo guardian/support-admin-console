@@ -19,6 +19,7 @@ import { RichTextEditorSingleLine, RteMenuConstraints } from '../richTextEditor/
 import TypedRadioGroup from '../TypedRadioGroup';
 import BidScoreEditor from './BidScoreEditor';
 import BudgetEditor from './BudgetEditor';
+import PerformanceButton from './PerformanceButton';
 import ThemeSelector, { SelectedPalette } from './themeSelector';
 
 const Container = styled('div')(({ theme }) => ({
@@ -515,6 +516,7 @@ const PuzzlesMessageEditor: React.FC<{
 };
 
 interface Inline1VariantEditorProps {
+  testName: string;
   variant: Inline1Variant;
   onChange: (variant: Inline1Variant) => void;
   onValidationChange: (isValid: boolean) => void;
@@ -524,6 +526,7 @@ interface Inline1VariantEditorProps {
 }
 
 const Inline1VariantEditor: React.FC<Inline1VariantEditorProps> = ({
+  testName,
   variant,
   onChange,
   onValidationChange,
@@ -602,6 +605,7 @@ const Inline1VariantEditor: React.FC<Inline1VariantEditorProps> = ({
             onValidationChange={onBudgetValidationChange}
             isDisabled={isDisabled}
           />
+          <PerformanceButton key={testName} testName={testName} />
         </div>
       </Container>
     </>
