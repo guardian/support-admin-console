@@ -311,6 +311,8 @@ POST  /frontend/inline1-tests/test/lock/:testName            controllers.Inline1
 POST  /frontend/inline1-tests/test/unlock/:testName          controllers.Inline1TestsController.unlockTest(testName: String)
 POST  /frontend/inline1-tests/test/takecontrol/:testName     controllers.Inline1TestsController.forceLockTest(testName: String)
 POST  /frontend/inline1-tests/test/status/:rawStatus         controllers.Inline1TestsController.setStatus(rawStatus: String)
+GET   /frontend/inline1-tests/test/:testName/performance     controllers.Inline1TestsController.getPerformance(testName: String)
+
 
 # Promo Campaigns endpoints
 GET /promos/campaign/:campaignCode          controllers.promos.PromoCampaignsController.get(campaignCode: String)

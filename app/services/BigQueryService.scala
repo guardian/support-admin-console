@@ -23,13 +23,19 @@ import zio.ZIO.attemptBlocking
 case class BigQueryError(message: String) extends Throwable
 
 class BigQueryService(bigQuery: BigQuery) extends LazyLogging {
-  def runQuery(queryString: String, testName: String): ZIO[Any, BigQueryError, TableResult] =
+  def runQuery(
+      queryString: String,
+      testName: String,
+      parameters: Map[String, QueryParameterValue] = Map.empty
+  ): ZIO[Any, BigQueryError, TableResult] =
     attemptBlocking {
-      val queryConfig = QueryJobConfiguration
+      val queryBuilder = QueryJobConfiguration
         .newBuilder(queryString)
         .setUseLegacySql(false)
         .addNamedParameter("testName", QueryParameterValue.string(testName))
-        .build()
+
+      parameters.foreach { case (name, value) => queryBuilder.addNamedParameter(name, value) }
+      val queryConfig = queryBuilder.build()
 
       var queryJob = bigQuery.create(JobInfo.of(queryConfig))
 
@@ -72,6 +78,23 @@ class BigQueryService(bigQuery: BigQuery) extends LazyLogging {
     ZIO.fromEither(BigQueryService.buildQuery(channel)).flatMap { query =>
       logger.info(s"Running LTV3 query for test '$testName' on channel '$channel'")
       runQuery(query, testName).map(result => getBigQueryResult(result))
+    }
+  }
+
+  def getInline1PerformanceData(
+      testName: String,
+      channel: String,
+      stage: String
+  ): ZIO[Any, BigQueryError, List[Inline1PerformanceSample]] = {
+    logger.info(s"Running Inline1 performance query for test '$testName' on channel '$channel' in '$stage'")
+    runQuery(
+      Inline1PerformanceData.query,
+      testName,
+      Map("channel" -> QueryParameterValue.string(channel))
+    ).flatMap { result =>
+      attemptBlocking {
+        result.iterateAll().asScala.map(Inline1PerformanceData.fromRow).toList
+      }.mapError(error => BigQueryError(error.toString))
     }
   }
 }

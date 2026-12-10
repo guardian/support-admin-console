@@ -289,7 +289,8 @@ class AppComponents(context: Context, stage: String)
       dynamoTestsService,
       dynamoArchivedChannelTests,
       dynamoTestsAuditService,
-      permissionsService
+      permissionsService,
+      bigQueryService
     ),
     new PromoCampaignsController(
       authAction,
