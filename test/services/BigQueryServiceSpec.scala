@@ -36,6 +36,13 @@ class BigQueryServiceSpec extends AnyFlatSpec with Matchers {
     BigQueryService.buildQuery("x' OR '1'='1").isLeft shouldBe true
   }
 
+  it should "use the Inline1 slot spend query and warehouse channel" in {
+    val sql = BigQueryService.buildQuery("Inline1").toOption.get
+    sql shouldBe Inline1PerformanceData.query
+    sql should include("channel = @channel")
+    sql should not include "fact_holding_acquisition"
+  }
+
   "getLTV3Data" should "keep the existing table, channel mapping and parameters for every supported channel" in {
     val channels = Map(
       "Epic" -> "ACQUISITIONS_EPIC",
@@ -58,7 +65,13 @@ class BigQueryServiceSpec extends AnyFlatSpec with Matchers {
     }
   }
 
-  "getInline1PerformanceData" should "use only the Inline1 query and bind the test and channel separately" in {
+  it should "reject Inline1 because it has a different result schema" in {
+    val service = new RecordingBigQueryService
+    execute(service.getLTV3Data("inline1-test", "Inline1", "prod"))
+    service.recordedQuery shouldBe empty
+  }
+
+  "getInline1PerformanceData" should "use the Inline1 query selected by buildQuery" in {
     val service = new RecordingBigQueryService
     val testName = "inline1-test' OR '1'='1"
     execute(service.getInline1PerformanceData(testName, "Inline1", "prod"))
@@ -69,6 +82,14 @@ class BigQueryServiceSpec extends AnyFlatSpec with Matchers {
     sql should not include "fact_holding_acquisition"
     sql should not include testName
     boundTestName shouldBe testName
-    parameters shouldBe Map("channel" -> QueryParameterValue.string("Inline1"))
+    parameters shouldBe Map(
+      "channel" -> QueryParameterValue.string(Inline1PerformanceData.warehouseChannel)
+    )
+  }
+
+  it should "reject non-Inline1 channels before query execution" in {
+    val service = new RecordingBigQueryService
+    execute(service.getInline1PerformanceData("epic-test", "Epic", "prod"))
+    service.recordedQuery shouldBe empty
   }
 }

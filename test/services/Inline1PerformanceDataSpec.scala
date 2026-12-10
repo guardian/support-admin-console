@@ -1,18 +1,20 @@
 package services
 
 import com.google.cloud.bigquery.{Field, FieldList, FieldValue, FieldValueList, StandardSQLTypeName}
+import models.BigQueryInline1PerformanceResult
 import org.scalatest.flatspec.AnyFlatSpec
 import org.scalatest.matchers.should.Matchers
 
 import scala.jdk.CollectionConverters._
 
 class Inline1PerformanceDataSpec extends AnyFlatSpec with Matchers {
-  "Inline1 performance query" should "use the slot spend table and named test and channel parameters" in {
+  "Inline1 performance query" should "use the slot spend table and named parameters" in {
     val sql = Inline1PerformanceData.query
     sql should include("`datatech-platform-prod.intermediate.slot_spend_hourly`")
     sql should include("test_name = @testName")
     sql should include("channel = @channel")
     sql should not include "fact_holding_acquisition"
+    Inline1PerformanceData.warehouseChannel shouldBe "ACQUISITIONS_INLINE"
   }
 
   it should "return hourly impressions and spend using the source column names" in {
@@ -35,6 +37,6 @@ class Inline1PerformanceDataSpec extends AnyFlatSpec with Matchers {
       .asJava
     val row = FieldValueList.of(values, fields)
 
-    Inline1PerformanceData.fromRow(row) shouldBe Inline1PerformanceSample(1796083200000L, 12000L, 24.5)
+    Inline1PerformanceData.fromRow(row) shouldBe BigQueryInline1PerformanceResult(1796083200000L, 12000L, 24.5)
   }
 }

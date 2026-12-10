@@ -13,7 +13,7 @@ import com.google.cloud.bigquery.{
   TableResult
 }
 import com.typesafe.scalalogging.LazyLogging
-import models.BigQueryResult
+import models.{BigQueryInline1PerformanceResult, BigQueryResult}
 import zio.ZIO
 
 import java.io.ByteArrayInputStream
@@ -58,7 +58,7 @@ class BigQueryService(bigQuery: BigQuery) extends LazyLogging {
       BigQueryError(error.toString)
     })
 
-  def toBigQueryResult(row: FieldValueList): BigQueryResult = {
+  private def toBigQueryResult(row: FieldValueList): BigQueryResult = {
     val bigQueryResult = BigQueryResult(
       row.get("test_name").getStringValue,
       row.get("variant_name").getStringValue,
@@ -69,14 +69,13 @@ class BigQueryService(bigQuery: BigQuery) extends LazyLogging {
     bigQueryResult
   }
 
-  def getBigQueryResult(result: TableResult): List[BigQueryResult] = {
+  private def getBigQueryResult(result: TableResult): List[BigQueryResult] = {
     result.getValues.asScala.map(toBigQueryResult).toList
   }
 
   def getLTV3Data(testName: String, channel: String, stage: String): ZIO[Any, BigQueryError, List[BigQueryResult]] = {
-
-    ZIO.fromEither(BigQueryService.buildQuery(channel)).flatMap { query =>
-      logger.info(s"Running LTV3 query for test '$testName' on channel '$channel'")
+    ZIO.fromEither(BigQueryService.buildLTV3Query(channel)).flatMap { query =>
+      logger.info(s"Running LTV3 query for test '$testName' on channel '$channel' in '$stage'")
       runQuery(query, testName).map(result => getBigQueryResult(result))
     }
   }
@@ -85,16 +84,18 @@ class BigQueryService(bigQuery: BigQuery) extends LazyLogging {
       testName: String,
       channel: String,
       stage: String
-  ): ZIO[Any, BigQueryError, List[Inline1PerformanceSample]] = {
-    logger.info(s"Running Inline1 performance query for test '$testName' on channel '$channel' in '$stage'")
-    runQuery(
-      Inline1PerformanceData.query,
-      testName,
-      Map("channel" -> QueryParameterValue.string(channel))
-    ).flatMap { result =>
-      attemptBlocking {
-        result.iterateAll().asScala.map(Inline1PerformanceData.fromRow).toList
-      }.mapError(error => BigQueryError(error.toString))
+  ): ZIO[Any, BigQueryError, List[BigQueryInline1PerformanceResult]] = {
+    ZIO.fromEither(BigQueryService.buildInline1PerformanceQuery(channel)).flatMap { query =>
+      logger.info(s"Running Inline1 performance query for test '$testName' on channel '$channel' in '$stage'")
+      runQuery(
+        query,
+        testName,
+        Map("channel" -> QueryParameterValue.string(Inline1PerformanceData.warehouseChannel))
+      ).flatMap { result =>
+        attemptBlocking {
+          result.iterateAll().asScala.map(Inline1PerformanceData.fromRow).toList
+        }.mapError(error => BigQueryError(error.toString))
+      }
     }
   }
 }
@@ -102,9 +103,21 @@ class BigQueryService(bigQuery: BigQuery) extends LazyLogging {
 object BigQueryService {
   def buildQuery(channel: String): Either[BigQueryError, String] =
     channel match {
+      case "Inline1" => Right(Inline1PerformanceData.query)
+      case _         => buildLTV3Query(channel)
+    }
+
+  private[services] def buildLTV3Query(channel: String): Either[BigQueryError, String] =
+    channel match {
       case "Epic"    => Right(querySql("ACQUISITIONS_EPIC"))
       case "Banner1" => Right(querySql("ACQUISITIONS_ENGAGEMENT_BANNER"))
       case "Banner2" => Right(querySql("ACQUISITIONS_SUBSCRIPTIONS_BANNER"))
+      case other     => Left(BigQueryError(s"Unsupported channel: $other"))
+    }
+
+  private[services] def buildInline1PerformanceQuery(channel: String): Either[BigQueryError, String] =
+    channel match {
+      case "Inline1" => Right(Inline1PerformanceData.query)
       case other     => Left(BigQueryError(s"Unsupported channel: $other"))
     }
 
