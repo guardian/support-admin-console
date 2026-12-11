@@ -26,6 +26,46 @@ interface PerformanceSample {
   spend: number;
 }
 
+const parsePerformanceData = (data: unknown): PerformanceSample[] => {
+  if (!Array.isArray(data)) {
+    throw new Error('Invalid performance response');
+  }
+
+  return data.map((row: unknown) => {
+    if (
+      typeof row !== 'object' ||
+      row === null ||
+      !('dateHour' in row) ||
+      !('views' in row) ||
+      !('totalSpend' in row)
+    ) {
+      throw new Error('Invalid performance sample');
+    }
+
+    const toNumber = (value: unknown): number => {
+      if (
+        (typeof value !== 'string' && typeof value !== 'number') ||
+        (typeof value === 'string' && value.trim() === '') ||
+        !Number.isFinite(Number(value))
+      ) {
+        throw new Error('Invalid performance value');
+      }
+      return Number(value);
+    };
+
+    const timestamp = toNumber(row.dateHour) * 1000;
+    if (!Number.isFinite(new Date(timestamp).getTime())) {
+      throw new Error('Invalid performance timestamp');
+    }
+
+    return {
+      timestamp,
+      impressions: toNumber(row.views),
+      spend: toNumber(row.totalSpend),
+    };
+  }).sort((a, b) => a.timestamp - b.timestamp);
+};
+
 const formatDate = (timestamp: number): string =>
   new Date(timestamp).toLocaleDateString('en-GB', {
     day: 'numeric',
@@ -70,8 +110,9 @@ const PerformanceButton: React.FC<PerformanceButtonProps> = ({ testName }) => {
         if (!response.ok) {
           throw new Error(`Performance request failed (${response.status})`);
         }
-        return response.json() as Promise<PerformanceSample[]>;
+        return response.json() as Promise<unknown>;
       })
+      .then(parsePerformanceData)
       .then((data) => {
         if (isActive) {
           setChartData(data);
