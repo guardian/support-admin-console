@@ -18,6 +18,7 @@ import {
   YAxis,
 } from 'recharts';
 import useOpenable from '../../../hooks/useOpenable';
+import { fetchSlotSpend } from '../../../utils/requests';
 
 interface PerformanceSample {
   timestamp: number;
@@ -99,10 +100,12 @@ const PerformanceButton: React.FC<PerformanceButtonProps> = ({ testName }) => {
   const [isOpen, open, close] = useOpenable();
   const titleId = useId();
   const [chartData, setChartData] = useState<PerformanceSample[]>();
+  const [spend, setSpend] = useState<number>();
   const [error, setError] = useState<string>();
 
   const openPerformance = (): void => {
     setChartData(undefined);
+    setSpend(undefined);
     setError(undefined);
     open();
   };
@@ -115,19 +118,23 @@ const PerformanceButton: React.FC<PerformanceButtonProps> = ({ testName }) => {
     const controller = new AbortController();
     let isActive = true;
 
-    void fetch(`/frontend/inline1-tests/test/${encodeURIComponent(testName)}/performance`, {
-      signal: controller.signal,
-    })
+    const performanceRequest = fetch(
+      `/frontend/inline1-tests/test/${encodeURIComponent(testName)}/performance`,
+      { signal: controller.signal },
+    )
       .then((response) => {
         if (!response.ok) {
           throw new Error(`Performance request failed (${response.status})`);
         }
         return response.json() as Promise<unknown>;
       })
-      .then(parsePerformanceData)
-      .then((data) => {
+      .then(parsePerformanceData);
+
+    void Promise.all([performanceRequest, fetchSlotSpend('inline1', testName)])
+      .then(([data, result]) => {
         if (isActive) {
           setChartData(data);
+          setSpend(result.spend);
         }
       })
       .catch(() => {
@@ -141,8 +148,6 @@ const PerformanceButton: React.FC<PerformanceButtonProps> = ({ testName }) => {
       controller.abort();
     };
   }, [isOpen, testName]);
-
-  const totalSpend = chartData?.reduce((total, sample) => total + sample.spend, 0) ?? 0;
 
   return (
     <>
@@ -161,9 +166,9 @@ const PerformanceButton: React.FC<PerformanceButtonProps> = ({ testName }) => {
           {chartData?.length === 0 && (
             <Alert severity="info">No performance data is available for this test.</Alert>
           )}
-          {chartData && chartData.length > 0 && (
+          {spend !== undefined && (
             <Typography variant="subtitle1" sx={{ mb: 2, fontWeight: 600 }}>
-              Total spend: {formatSpend(totalSpend)}
+              Total spend: {formatSpend(spend)}
             </Typography>
           )}
           {chartData && chartData.length > 0 && (
