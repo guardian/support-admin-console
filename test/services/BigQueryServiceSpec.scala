@@ -38,8 +38,8 @@ class BigQueryServiceSpec extends AnyFlatSpec with Matchers {
 
   it should "use the Inline1 slot spend query and warehouse channel" in {
     val sql = BigQueryService.buildQuery("Inline1").toOption.get
-    sql shouldBe Inline1PerformanceData.query
-    sql should include("channel = @channel")
+    sql shouldBe Inline1PerformanceData.query("ACQUISITIONS_INLINE")
+    sql should include("channel = 'ACQUISITIONS_INLINE'")
     sql should not include "fact_holding_acquisition"
   }
 
@@ -65,9 +65,9 @@ class BigQueryServiceSpec extends AnyFlatSpec with Matchers {
     }
   }
 
-  it should "reject Inline1 because it has a different result schema" in {
+  it should "reject unsupported channels before query execution" in {
     val service = new RecordingBigQueryService
-    execute(service.getLTV3Data("inline1-test", "Inline1", "prod"))
+    execute(service.getLTV3Data("unknown-test", "Unknown", "prod"))
     service.recordedQuery shouldBe empty
   }
 
@@ -77,19 +77,17 @@ class BigQueryServiceSpec extends AnyFlatSpec with Matchers {
     execute(service.getInline1PerformanceData(testName, "Inline1", "prod"))
 
     val (sql, boundTestName, parameters) = service.recordedQuery.get
-    sql shouldBe Inline1PerformanceData.query
+    sql shouldBe Inline1PerformanceData.query("ACQUISITIONS_INLINE")
     sql should include("`datatech-platform-prod.intermediate.slot_spend_hourly`")
     sql should not include "fact_holding_acquisition"
     sql should not include testName
     boundTestName shouldBe testName
-    parameters shouldBe Map(
-      "channel" -> QueryParameterValue.string(Inline1PerformanceData.warehouseChannel)
-    )
+    parameters shouldBe empty
   }
 
-  it should "reject non-Inline1 channels before query execution" in {
+  it should "reject unsupported channels before query execution" in {
     val service = new RecordingBigQueryService
-    execute(service.getInline1PerformanceData("epic-test", "Epic", "prod"))
+    execute(service.getInline1PerformanceData("unknown-test", "Unknown", "prod"))
     service.recordedQuery shouldBe empty
   }
 }
