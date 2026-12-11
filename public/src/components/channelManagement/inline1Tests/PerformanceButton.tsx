@@ -68,6 +68,13 @@ const parsePerformanceData = (data: unknown): PerformanceSample[] => {
     .sort((a, b) => a.timestamp - b.timestamp);
 };
 
+const formatAxisDate = (timestamp: number): string =>
+  new Date(timestamp).toLocaleDateString('en-GB', {
+    day: 'numeric',
+    month: 'short',
+    timeZone: 'UTC',
+  });
+
 const formatDate = (timestamp: number): string =>
   new Date(timestamp).toLocaleDateString('en-GB', {
     day: 'numeric',
@@ -79,7 +86,11 @@ const formatDate = (timestamp: number): string =>
   });
 
 const formatSpend = (value: number): string =>
-  value.toLocaleString('en-GB', { style: 'currency', currency: 'GBP' });
+  value.toLocaleString('en-GB', {
+    style: 'currency',
+    currency: 'GBP',
+    maximumFractionDigits: 6,
+  });
 
 interface PerformanceButtonProps {
   testName: string;
@@ -132,6 +143,8 @@ const PerformanceButton: React.FC<PerformanceButtonProps> = ({ testName }) => {
     };
   }, [isOpen, testName]);
 
+  const totalSpend = chartData?.reduce((total, sample) => total + sample.spend, 0) ?? 0;
+
   return (
     <>
       <Button
@@ -150,6 +163,11 @@ const PerformanceButton: React.FC<PerformanceButtonProps> = ({ testName }) => {
             <Alert severity="info">No performance data is available for this test.</Alert>
           )}
           {chartData && chartData.length > 0 && (
+            <Typography variant="subtitle1" sx={{ mb: 2, fontWeight: 600 }}>
+              Total spend: {formatSpend(totalSpend)}
+            </Typography>
+          )}
+          {chartData && chartData.length > 0 && (
             <ResponsiveContainer width="100%" height={450}>
               <LineChart
                 data={chartData}
@@ -162,8 +180,8 @@ const PerformanceButton: React.FC<PerformanceButtonProps> = ({ testName }) => {
                   type="number"
                   scale="time"
                   domain={['dataMin', 'dataMax']}
-                  tickFormatter={formatDate}
-                  label={{ value: 'Time period (UTC)', position: 'bottom', offset: 12 }}
+                  tickFormatter={formatAxisDate}
+                  label={{ value: 'Date (UTC)', position: 'bottom', offset: 12 }}
                 />
                 <YAxis
                   yAxisId="impressions"
