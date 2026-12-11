@@ -57,7 +57,7 @@ const BudgetEditor: React.FC<BudgetEditorProps> = ({
     const updatedBudget = Number(value);
     onBudgetChange(
       value.trim() !== '' && Number.isFinite(updatedBudget) && updatedBudget >= 0
-        ? updatedBudget
+        ? roundTo2Dp(updatedBudget)
         : undefined,
     );
   };
