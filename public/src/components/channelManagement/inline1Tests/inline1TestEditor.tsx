@@ -155,7 +155,6 @@ export const getInline1TestEditor = (
             <div>
               <Inline1VariantEditor
                 key={`inline1-${test.name}-${variant.name}`}
-                testName={test.name}
                 variant={variant}
                 onChange={(updatedVariant) => onVariantChange(variant.name, updatedVariant)}
                 onValidationChange={(isValid) =>
