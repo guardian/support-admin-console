@@ -166,6 +166,7 @@ export const getInline1TestEditor = (
                 }
                 isDisabled={!userHasTestLocked}
                 inline1EditorConfig={inline1EditorConfig}
+                testName={test.name}
               />
             </div>
           </SectionContainer>

@@ -300,3 +300,7 @@ export function fetchUsersWithPermissions(): Promise<UserPermissions[]> {
 export function saveUserPermissions(user: UserPermissions): Promise<Response> {
   return saveSettings('/frontend/access-management/users', user);
 }
+
+export function fetchSlotSpend(channel: string, testName: string): Promise<{ spend: number }> {
+  return fetchSettings(`/slot-spend/${channel}/${testName}`);
+}

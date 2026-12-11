@@ -1,14 +1,14 @@
 package wiring
 
 import com.google.auth.oauth2.ServiceAccountCredentials
-import com.gu.googleauth._
+import com.gu.googleauth.*
 import com.gu.play.secretrotation.{RotatingSecretComponents, SnapshotProvider, TransitionTiming}
 import com.gu.play.secretrotation.aws.parameterstore.{AwsSdkV2, SecretSupplier}
 import play.api.routing.Router
-import controllers._
-import controllers.banner._
-import controllers.epic._
-import controllers.gutter._
+import controllers.*
+import controllers.banner.*
+import controllers.epic.*
+import controllers.gutter.*
 import controllers.AccessManagementController
 import play.api.ApplicationLoader.Context
 import play.api.libs.ws.ahc.AhcWSComponents
@@ -19,8 +19,6 @@ import services.{
   Aws,
   BigQueryService,
   CapiService,
-  NewslettersService,
-  GoogleChatService,
   DynamoArchivedBannerDesigns,
   DynamoArchivedChannelTests,
   DynamoBanditData,
@@ -29,7 +27,10 @@ import services.{
   DynamoChannelTests,
   DynamoChannelTestsAudit,
   DynamoPermissionsCache,
+  DynamoSlotSpend,
   DynamoSuperMode,
+  GoogleChatService,
+  NewslettersService,
   ProductCatalogCache,
   S3
 }
@@ -155,6 +156,8 @@ class AppComponents(context: Context, stage: String)
   val bigQueryService: BigQueryService = BigQueryService(stage, bigQueryClientConfig)
 
   val productCatalogCache = new ProductCatalogCache(stage, runtime, wsClient)
+
+  val dynamoSlotSpend = new DynamoSlotSpend(dynamoClient, stage)
 
   override lazy val router: Router = new Routes(
     httpErrorHandler,
@@ -345,6 +348,13 @@ class AppComponents(context: Context, stage: String)
       stage,
       runtime,
       permissionsService
+    ),
+    new SlotSpendController(
+      authAction,
+      controllerComponents,
+      stage,
+      runtime,
+      dynamoSlotSpend
     )
   )
 }

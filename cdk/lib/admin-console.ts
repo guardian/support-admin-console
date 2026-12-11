@@ -402,6 +402,7 @@ export class AdminConsole extends GuStack {
       promosTable.tableName,
       'super-mode-calculator-PROD', // always PROD for super mode
       `support-bandit-${this.stage}`,
+      `slot-spend-${this.stage}`,
     ]);
 
     const dynamoWritePolicy = new MultiDynamoTableWritePolicy(this, `DynamoWritePolicy`, [

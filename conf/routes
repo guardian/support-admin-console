@@ -378,3 +378,5 @@ GET   /frontend/default-choice-cards                                controllers.
 POST  /frontend/default-choice-cards/update                         controllers.DefaultChoiceCardsController.set
 GET   /frontend/default-choice-cards/versions                        controllers.DefaultChoiceCardsController.getVersions
 GET   /frontend/default-choice-cards/versions/:versionId             controllers.DefaultChoiceCardsController.getVersion(versionId: String)
+
+GET   /slot-spend/:channel/:testName                              controllers.SlotSpendController.getSlotSpend(channel, testName)
