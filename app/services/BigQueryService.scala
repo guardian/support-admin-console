@@ -13,7 +13,7 @@ import com.google.cloud.bigquery.{
   TableResult
 }
 import com.typesafe.scalalogging.LazyLogging
-import models.BigQueryResult
+import models.{BigQueryInline1PerformanceResult, BigQueryResult}
 import zio.ZIO
 
 import java.io.ByteArrayInputStream
@@ -23,13 +23,19 @@ import zio.ZIO.attemptBlocking
 case class BigQueryError(message: String) extends Throwable
 
 class BigQueryService(bigQuery: BigQuery) extends LazyLogging {
-  def runQuery(queryString: String, testName: String): ZIO[Any, BigQueryError, TableResult] =
+  def runQuery(
+      queryString: String,
+      testName: String,
+      parameters: Map[String, QueryParameterValue] = Map.empty
+  ): ZIO[Any, BigQueryError, TableResult] =
     attemptBlocking {
-      val queryConfig = QueryJobConfiguration
+      val queryBuilder = QueryJobConfiguration
         .newBuilder(queryString)
         .setUseLegacySql(false)
         .addNamedParameter("testName", QueryParameterValue.string(testName))
-        .build()
+
+      parameters.foreach { case (name, value) => queryBuilder.addNamedParameter(name, value) }
+      val queryConfig = queryBuilder.build()
 
       var queryJob = bigQuery.create(JobInfo.of(queryConfig))
 
@@ -52,7 +58,7 @@ class BigQueryService(bigQuery: BigQuery) extends LazyLogging {
       BigQueryError(error.toString)
     })
 
-  def toBigQueryResult(row: FieldValueList): BigQueryResult = {
+  private def toBigQueryResult(row: FieldValueList): BigQueryResult = {
     val bigQueryResult = BigQueryResult(
       row.get("test_name").getStringValue,
       row.get("variant_name").getStringValue,
@@ -63,27 +69,59 @@ class BigQueryService(bigQuery: BigQuery) extends LazyLogging {
     bigQueryResult
   }
 
-  def getBigQueryResult(result: TableResult): List[BigQueryResult] = {
+  private def getBigQueryResult(result: TableResult): List[BigQueryResult] = {
     result.getValues.asScala.map(toBigQueryResult).toList
   }
 
   def getLTV3Data(testName: String, channel: String, stage: String): ZIO[Any, BigQueryError, List[BigQueryResult]] = {
-
     ZIO.fromEither(BigQueryService.buildQuery(channel)).flatMap { query =>
-      logger.info(s"Running LTV3 query for test '$testName' on channel '$channel'")
+      logger.info(s"Running LTV3 query for test '$testName' on channel '$channel' in '$stage'")
       runQuery(query, testName).map(result => getBigQueryResult(result))
+    }
+  }
+
+  private def toBigQueryInline1PerformanceResult(row: FieldValueList): BigQueryInline1PerformanceResult = {
+    val bigQueryResult = BigQueryInline1PerformanceResult(
+      row.get("date_hour").getStringValue,
+      row.get("channel").getStringValue,
+      row.get("test_name").getStringValue,
+      row.get("views").getStringValue,
+      row.get("total_spend").getStringValue
+    )
+    logger.debug(bigQueryResult.toString)
+    bigQueryResult
+  }
+
+  private def getBigQueryInline1PerformanceResult(result: TableResult): List[BigQueryInline1PerformanceResult] = {
+    result.getValues.asScala.map(toBigQueryInline1PerformanceResult).toList
+  }
+
+  def getInline1PerformanceData(
+      testName: String,
+      channel: String,
+      stage: String
+  ): ZIO[Any, BigQueryError, List[BigQueryInline1PerformanceResult]] = {
+    ZIO.fromEither(BigQueryService.buildQuery(channel)).flatMap { query =>
+      logger.info(s"Running Inline1 performance query for test '$testName' on channel '$channel' in '$stage'")
+      runQuery(
+        query,
+        testName,
+      ).map(result => getBigQueryInline1PerformanceResult(result))
     }
   }
 }
 
 object BigQueryService {
+
   def buildQuery(channel: String): Either[BigQueryError, String] =
     channel match {
       case "Epic"    => Right(querySql("ACQUISITIONS_EPIC"))
       case "Banner1" => Right(querySql("ACQUISITIONS_ENGAGEMENT_BANNER"))
       case "Banner2" => Right(querySql("ACQUISITIONS_SUBSCRIPTIONS_BANNER"))
+      case "Inline1" => Right(Inline1PerformanceData.query("ACQUISITIONS_INLINE"))
       case other     => Left(BigQueryError(s"Unsupported channel: $other"))
     }
+  
 
   private def querySql(channelInQuery: String): String =
     s"""SELECT

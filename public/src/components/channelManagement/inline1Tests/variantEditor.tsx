@@ -19,6 +19,7 @@ import { RichTextEditorSingleLine, RteMenuConstraints } from '../richTextEditor/
 import TypedRadioGroup from '../TypedRadioGroup';
 import BidScoreEditor from './BidScoreEditor';
 import BudgetEditor from './BudgetEditor';
+import PerformanceButton from './PerformanceButton';
 import ThemeSelector, { SelectedPalette } from './themeSelector';
 
 const Container = styled('div')(({ theme }) => ({
@@ -605,6 +606,7 @@ const Inline1VariantEditor: React.FC<Inline1VariantEditorProps> = ({
             isDisabled={isDisabled}
             testName={testName}
           />
+          <PerformanceButton key={testName} testName={testName} />
         </div>
       </Container>
     </>
