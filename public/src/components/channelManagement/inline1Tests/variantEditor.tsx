@@ -521,6 +521,7 @@ interface Inline1VariantEditorProps {
   onMessageTypeChange: (messageType: Inline1MessageType) => void;
   isDisabled: boolean;
   inline1EditorConfig: Inline1EditorConfig;
+  testName: string;
 }
 
 const Inline1VariantEditor: React.FC<Inline1VariantEditorProps> = ({
@@ -530,6 +531,7 @@ const Inline1VariantEditor: React.FC<Inline1VariantEditorProps> = ({
   onMessageTypeChange,
   isDisabled,
   inline1EditorConfig,
+  testName,
 }: Inline1VariantEditorProps) => {
   const setValidationStatusForField = useValidation(onValidationChange);
   const onMessageValidationChange = useCallback(
@@ -601,6 +603,7 @@ const Inline1VariantEditor: React.FC<Inline1VariantEditorProps> = ({
             onBudgetChange={(budget) => onChange({ ...variant, budget })}
             onValidationChange={onBudgetValidationChange}
             isDisabled={isDisabled}
+            testName={testName}
           />
         </div>
       </Container>
