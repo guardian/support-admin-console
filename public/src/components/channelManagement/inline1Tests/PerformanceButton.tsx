@@ -10,7 +10,6 @@ import {
 import React, { useEffect, useId, useState } from 'react';
 import {
   CartesianGrid,
-  Legend,
   Line,
   LineChart,
   ResponsiveContainer,
@@ -168,58 +167,63 @@ const PerformanceButton: React.FC<PerformanceButtonProps> = ({ testName }) => {
             </Typography>
           )}
           {chartData && chartData.length > 0 && (
-            <ResponsiveContainer width="100%" height={450}>
-              <LineChart
-                data={chartData}
-                margin={{ top: 16, right: 32, bottom: 32, left: 32 }}
-                accessibilityLayer
-              >
-                <CartesianGrid stroke="#eee" strokeDasharray="5 5" />
-                <XAxis
-                  dataKey="timestamp"
-                  type="number"
-                  scale="time"
-                  domain={['dataMin', 'dataMax']}
-                  tickFormatter={formatAxisDate}
-                  label={{ value: 'Date (UTC)', position: 'bottom', offset: 12 }}
-                />
-                <YAxis
-                  yAxisId="impressions"
-                  allowDecimals={false}
-                  label={{ value: 'Impressions', angle: -90, position: 'insideLeft', offset: -16 }}
-                />
-                <YAxis
-                  yAxisId="spend"
-                  orientation="right"
-                  tickFormatter={(value: number) => `£${value}`}
-                  label={{ value: 'Spend (GBP)', angle: 90, position: 'insideRight', offset: -16 }}
-                />
-                <Tooltip
-                  labelFormatter={(value) => formatDate(Number(value))}
-                  formatter={(value, name) => [
-                    name === 'Spend'
-                      ? formatSpend(Number(value))
-                      : Number(value).toLocaleString('en-GB'),
-                    name,
-                  ]}
-                />
-                <Legend verticalAlign="top" />
-                <Line
-                  yAxisId="impressions"
-                  type="monotone"
-                  dataKey="impressions"
-                  name="Impressions"
-                  stroke="#1976d2"
-                />
-                <Line
-                  yAxisId="spend"
-                  type="monotone"
-                  dataKey="spend"
-                  name="Spend"
-                  stroke="#2e7d32"
-                />
-              </LineChart>
-            </ResponsiveContainer>
+            <>
+              {(['impressions', 'spend'] as const).map((metric) => {
+                const isSpend = metric === 'spend';
+                const title = isSpend ? 'Spend' : 'Impressions';
+
+                return (
+                  <React.Fragment key={metric}>
+                    <Typography variant="h6" component="h2" sx={{ mt: 2, mb: 1 }}>
+                      {title}
+                    </Typography>
+                    <ResponsiveContainer width="100%" height={350}>
+                      <LineChart
+                        data={chartData}
+                        margin={{ top: 16, right: 32, bottom: 32, left: 32 }}
+                        accessibilityLayer
+                      >
+                        <CartesianGrid stroke="#eee" strokeDasharray="5 5" />
+                        <XAxis
+                          dataKey="timestamp"
+                          type="number"
+                          scale="time"
+                          domain={['dataMin', 'dataMax']}
+                          tickFormatter={formatAxisDate}
+                          label={{ value: 'Date (UTC)', position: 'bottom', offset: 12 }}
+                        />
+                        <YAxis
+                          allowDecimals={isSpend}
+                          tickFormatter={isSpend ? (value: number) => `£${value}` : undefined}
+                          label={{
+                            value: isSpend ? 'Spend (GBP)' : title,
+                            angle: -90,
+                            position: 'insideLeft',
+                            offset: -16,
+                          }}
+                        />
+                        <Tooltip
+                          labelFormatter={(value) => formatDate(Number(value))}
+                          formatter={(value) => [
+                            isSpend
+                              ? formatSpend(Number(value))
+                              : Number(value).toLocaleString('en-GB'),
+                            title,
+                          ]}
+                        />
+                        <Line
+                          type="monotone"
+                          dataKey={metric}
+                          name={title}
+                          stroke={isSpend ? '#2e7d32' : '#1976d2'}
+                          connectNulls={false}
+                        />
+                      </LineChart>
+                    </ResponsiveContainer>
+                  </React.Fragment>
+                );
+              })}
+            </>
           )}
         </DialogContent>
         <DialogActions>
