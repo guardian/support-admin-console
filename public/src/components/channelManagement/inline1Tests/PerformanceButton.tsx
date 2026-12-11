@@ -31,39 +31,41 @@ const parsePerformanceData = (data: unknown): PerformanceSample[] => {
     throw new Error('Invalid performance response');
   }
 
-  return data.map((row: unknown) => {
-    if (
-      typeof row !== 'object' ||
-      row === null ||
-      !('dateHour' in row) ||
-      !('views' in row) ||
-      !('totalSpend' in row)
-    ) {
-      throw new Error('Invalid performance sample');
-    }
-
-    const toNumber = (value: unknown): number => {
+  return data
+    .map((row: unknown) => {
       if (
-        (typeof value !== 'string' && typeof value !== 'number') ||
-        (typeof value === 'string' && value.trim() === '') ||
-        !Number.isFinite(Number(value))
+        typeof row !== 'object' ||
+        row === null ||
+        !('dateHour' in row) ||
+        !('views' in row) ||
+        !('totalSpend' in row)
       ) {
-        throw new Error('Invalid performance value');
+        throw new Error('Invalid performance sample');
       }
-      return Number(value);
-    };
 
-    const timestamp = toNumber(row.dateHour) * 1000;
-    if (!Number.isFinite(new Date(timestamp).getTime())) {
-      throw new Error('Invalid performance timestamp');
-    }
+      const toNumber = (value: unknown): number => {
+        if (
+          (typeof value !== 'string' && typeof value !== 'number') ||
+          (typeof value === 'string' && value.trim() === '') ||
+          !Number.isFinite(Number(value))
+        ) {
+          throw new Error('Invalid performance value');
+        }
+        return Number(value);
+      };
 
-    return {
-      timestamp,
-      impressions: toNumber(row.views),
-      spend: toNumber(row.totalSpend),
-    };
-  }).sort((a, b) => a.timestamp - b.timestamp);
+      const timestamp = toNumber(row.dateHour) * 1000;
+      if (!Number.isFinite(new Date(timestamp).getTime())) {
+        throw new Error('Invalid performance timestamp');
+      }
+
+      return {
+        timestamp,
+        impressions: toNumber(row.views),
+        spend: toNumber(row.totalSpend),
+      };
+    })
+    .sort((a, b) => a.timestamp - b.timestamp);
 };
 
 const formatDate = (timestamp: number): string =>
