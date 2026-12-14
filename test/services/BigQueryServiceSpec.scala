@@ -38,7 +38,7 @@ class BigQueryServiceSpec extends AnyFlatSpec with Matchers {
 
   it should "use the Inline1 slot spend query and warehouse channel" in {
     val sql = BigQueryService.buildQuery("Inline1").toOption.get
-    sql shouldBe Inline1PerformanceData.query("ACQUISITIONS_INLINE")
+    sql shouldBe Inline1AnalyticsData.query("ACQUISITIONS_INLINE")
     sql should include("channel = 'ACQUISITIONS_INLINE'")
     sql should not include "fact_holding_acquisition"
   }
@@ -71,13 +71,13 @@ class BigQueryServiceSpec extends AnyFlatSpec with Matchers {
     service.recordedQuery shouldBe empty
   }
 
-  "getInline1PerformanceData" should "use the Inline1 query selected by buildQuery" in {
+  "getInline1AnalyticsData" should "use the Inline1 query selected by buildQuery" in {
     val service = new RecordingBigQueryService
     val testName = "inline1-test' OR '1'='1"
-    execute(service.getInline1PerformanceData(testName, "Inline1", "prod"))
+    execute(service.getInline1AnalyticsData(testName, "Inline1", "prod"))
 
     val (sql, boundTestName, parameters) = service.recordedQuery.get
-    sql shouldBe Inline1PerformanceData.query("ACQUISITIONS_INLINE")
+    sql shouldBe Inline1AnalyticsData.query("ACQUISITIONS_INLINE")
     sql should include("`datatech-platform-prod.intermediate.slot_spend_hourly`")
     sql should not include "fact_holding_acquisition"
     sql should not include testName
@@ -87,7 +87,7 @@ class BigQueryServiceSpec extends AnyFlatSpec with Matchers {
 
   it should "reject unsupported channels before query execution" in {
     val service = new RecordingBigQueryService
-    execute(service.getInline1PerformanceData("unknown-test", "Unknown", "prod"))
+    execute(service.getInline1AnalyticsData("unknown-test", "Unknown", "prod"))
     service.recordedQuery shouldBe empty
   }
 }

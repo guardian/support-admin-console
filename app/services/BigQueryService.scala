@@ -13,7 +13,7 @@ import com.google.cloud.bigquery.{
   TableResult
 }
 import com.typesafe.scalalogging.LazyLogging
-import models.{BigQueryInline1PerformanceResult, BigQueryResult}
+import models.{BigQueryInline1AnalyticsResult, BigQueryResult}
 import zio.ZIO
 
 import java.io.ByteArrayInputStream
@@ -80,8 +80,8 @@ class BigQueryService(bigQuery: BigQuery) extends LazyLogging {
     }
   }
 
-  private def toBigQueryInline1PerformanceResult(row: FieldValueList): BigQueryInline1PerformanceResult = {
-    val bigQueryResult = BigQueryInline1PerformanceResult(
+  private def toBigQueryInline1AnalyticsResult(row: FieldValueList): BigQueryInline1AnalyticsResult = {
+    val bigQueryResult = BigQueryInline1AnalyticsResult(
       row.get("date_hour").getStringValue,
       row.get("channel").getStringValue,
       row.get("test_name").getStringValue,
@@ -92,21 +92,21 @@ class BigQueryService(bigQuery: BigQuery) extends LazyLogging {
     bigQueryResult
   }
 
-  private def getBigQueryInline1PerformanceResult(result: TableResult): List[BigQueryInline1PerformanceResult] = {
-    result.getValues.asScala.map(toBigQueryInline1PerformanceResult).toList
+  private def getBigQueryInline1AnalyticsResult(result: TableResult): List[BigQueryInline1AnalyticsResult] = {
+    result.getValues.asScala.map(toBigQueryInline1AnalyticsResult).toList
   }
 
-  def getInline1PerformanceData(
+  def getInline1AnalyticsData(
       testName: String,
       channel: String,
       stage: String
-  ): ZIO[Any, BigQueryError, List[BigQueryInline1PerformanceResult]] = {
+  ): ZIO[Any, BigQueryError, List[BigQueryInline1AnalyticsResult]] = {
     ZIO.fromEither(BigQueryService.buildQuery(channel)).flatMap { query =>
-      logger.info(s"Running Inline1 performance query for test '$testName' on channel '$channel' in '$stage'")
+      logger.info(s"Running Inline1 analytics query for test '$testName' on channel '$channel' in '$stage'")
       runQuery(
         query,
         testName,
-      ).map(result => getBigQueryInline1PerformanceResult(result))
+      ).map(result => getBigQueryInline1AnalyticsResult(result))
     }
   }
 }
@@ -118,10 +118,10 @@ object BigQueryService {
       case "Epic"    => Right(querySql("ACQUISITIONS_EPIC"))
       case "Banner1" => Right(querySql("ACQUISITIONS_ENGAGEMENT_BANNER"))
       case "Banner2" => Right(querySql("ACQUISITIONS_SUBSCRIPTIONS_BANNER"))
-      case "Inline1" => Right(Inline1PerformanceData.query("ACQUISITIONS_INLINE"))
+      case "Inline1" => Right(Inline1AnalyticsData.query("ACQUISITIONS_INLINE"))
       case other     => Left(BigQueryError(s"Unsupported channel: $other"))
     }
-  
+
 
   private def querySql(channelInQuery: String): String =
     s"""SELECT

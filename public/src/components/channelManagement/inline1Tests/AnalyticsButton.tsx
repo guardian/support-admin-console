@@ -20,15 +20,15 @@ import {
 import useOpenable from '../../../hooks/useOpenable';
 import { fetchSlotSpend } from '../../../utils/requests';
 
-interface PerformanceSample {
+interface AnalyticsSample {
   timestamp: number;
   impressions: number;
   spend: number;
 }
 
-const parsePerformanceData = (data: unknown): PerformanceSample[] => {
+const parseAnalyticsData = (data: unknown): AnalyticsSample[] => {
   if (!Array.isArray(data)) {
-    throw new Error('Invalid performance response');
+    throw new Error('Invalid analytics response');
   }
 
   return data
@@ -40,7 +40,7 @@ const parsePerformanceData = (data: unknown): PerformanceSample[] => {
         !('views' in row) ||
         !('totalSpend' in row)
       ) {
-        throw new Error('Invalid performance sample');
+        throw new Error('Invalid analytics sample');
       }
 
       const toNumber = (value: unknown): number => {
@@ -49,14 +49,14 @@ const parsePerformanceData = (data: unknown): PerformanceSample[] => {
           (typeof value === 'string' && value.trim() === '') ||
           !Number.isFinite(Number(value))
         ) {
-          throw new Error('Invalid performance value');
+          throw new Error('Invalid analytics value');
         }
         return Number(value);
       };
 
       const timestamp = toNumber(row.dateHour) * 1000;
       if (!Number.isFinite(new Date(timestamp).getTime())) {
-        throw new Error('Invalid performance timestamp');
+        throw new Error('Invalid analytics timestamp');
       }
 
       return {
@@ -92,18 +92,18 @@ const formatSpend = (value: number): string =>
     maximumFractionDigits: 6,
   });
 
-interface PerformanceButtonProps {
+interface AnalyticsButtonProps {
   testName: string;
 }
 
-const PerformanceButton: React.FC<PerformanceButtonProps> = ({ testName }) => {
+const AnalyticsButton: React.FC<AnalyticsButtonProps> = ({ testName }) => {
   const [isOpen, open, close] = useOpenable();
   const titleId = useId();
-  const [chartData, setChartData] = useState<PerformanceSample[]>();
+  const [chartData, setChartData] = useState<AnalyticsSample[]>();
   const [spend, setSpend] = useState<number>();
   const [error, setError] = useState<string>();
 
-  const openPerformance = (): void => {
+  const openAnalytics = (): void => {
     setChartData(undefined);
     setSpend(undefined);
     setError(undefined);
@@ -118,19 +118,19 @@ const PerformanceButton: React.FC<PerformanceButtonProps> = ({ testName }) => {
     const controller = new AbortController();
     let isActive = true;
 
-    const performanceRequest = fetch(
-      `/frontend/inline1-tests/test/${encodeURIComponent(testName)}/performance`,
+    const analyticsRequest = fetch(
+      `/frontend/inline1-tests/test/${encodeURIComponent(testName)}/analytics`,
       { signal: controller.signal },
     )
       .then((response) => {
         if (!response.ok) {
-          throw new Error(`Performance request failed (${response.status})`);
+          throw new Error(`Analytics request failed (${response.status})`);
         }
         return response.json() as Promise<unknown>;
       })
-      .then(parsePerformanceData);
+      .then(parseAnalyticsData);
 
-    void Promise.all([performanceRequest, fetchSlotSpend('inline1', testName)])
+    void Promise.all([analyticsRequest, fetchSlotSpend('inline1', testName)])
       .then(([data, result]) => {
         if (isActive) {
           setChartData(data);
@@ -139,7 +139,7 @@ const PerformanceButton: React.FC<PerformanceButtonProps> = ({ testName }) => {
       })
       .catch(() => {
         if (isActive) {
-          setError('Unable to load performance data. Please close the dialog and try again.');
+          setError('Unable to load analytics data. Please close the dialog and try again.');
         }
       });
 
@@ -153,18 +153,18 @@ const PerformanceButton: React.FC<PerformanceButtonProps> = ({ testName }) => {
     <>
       <Button
         variant="outlined"
-        onClick={openPerformance}
+        onClick={openAnalytics}
         sx={{ marginTop: 2, whiteSpace: 'nowrap' }}
       >
-        View Test Performance
+        View Analytics
       </Button>
       <Dialog open={isOpen} onClose={close} fullWidth maxWidth="lg" aria-labelledby={titleId}>
-        <DialogTitle id={titleId}>Inline1 test performance: {testName}</DialogTitle>
+        <DialogTitle id={titleId}>Inline1 test analytics: {testName}</DialogTitle>
         <DialogContent>
           {!chartData && !error && <Typography role="status">Loading...</Typography>}
           {error && <Alert severity="error">{error}</Alert>}
           {chartData?.length === 0 && (
-            <Alert severity="info">No performance data is available for this test.</Alert>
+            <Alert severity="info">No analytics data is available for this test.</Alert>
           )}
           {spend !== undefined && (
             <Typography variant="subtitle1" sx={{ mb: 2, fontWeight: 600 }}>
@@ -239,4 +239,4 @@ const PerformanceButton: React.FC<PerformanceButtonProps> = ({ testName }) => {
   );
 };
 
-export default PerformanceButton;
+export default AnalyticsButton;

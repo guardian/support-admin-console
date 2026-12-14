@@ -1,7 +1,7 @@
 package services
 
 import com.google.cloud.bigquery.{Field, FieldList, FieldValue, FieldValueList, StandardSQLTypeName}
-import models.BigQueryInline1PerformanceResult
+import models.BigQueryInline1AnalyticsResult
 import org.scalatest.flatspec.AnyFlatSpec
 import org.scalatest.matchers.should.Matchers
 
@@ -11,7 +11,7 @@ class Inline1PerformanceDataSpec extends AnyFlatSpec with Matchers {
   private val warehouseChannel = "ACQUISITIONS_INLINE"
 
   "Inline1 performance query" should "use the slot spend table, named test parameter and supplied channel" in {
-    val sql = Inline1PerformanceData.query(warehouseChannel)
+    val sql = Inline1AnalyticsData.query(warehouseChannel)
     sql should include("`datatech-platform-prod.intermediate.slot_spend_hourly`")
     sql should include("test_name = @testName")
     sql should include(s"channel = '$warehouseChannel'")
@@ -19,7 +19,7 @@ class Inline1PerformanceDataSpec extends AnyFlatSpec with Matchers {
   }
 
   it should "return views and total spend grouped by date, channel and test" in {
-    val sql = Inline1PerformanceData.query(warehouseChannel)
+    val sql = Inline1AnalyticsData.query(warehouseChannel)
     sql should include("date_hour,")
     sql should include("channel,")
     sql should include("test_name,")
@@ -42,7 +42,7 @@ class Inline1PerformanceDataSpec extends AnyFlatSpec with Matchers {
       .asJava
     val row = FieldValueList.of(values, fields)
 
-    Inline1PerformanceData.fromRow(row) shouldBe BigQueryInline1PerformanceResult(
+    Inline1AnalyticsData.fromRow(row) shouldBe BigQueryInline1AnalyticsResult(
       dateHour = "1796083200.000000",
       channel = "ACQUISITIONS_INLINE",
       testName = "inline1-test",

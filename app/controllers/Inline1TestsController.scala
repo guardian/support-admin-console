@@ -66,18 +66,18 @@ class Inline1TestsController(
     Unsafe.unsafe { implicit unsafe =>
       runtime.unsafe.runToFuture {
         f.catchAll { error =>
-          logger.error("Unable to load Inline1 performance data", error)
+          logger.error("Unable to load Inline1 analytics data", error)
           ZIO.succeed(
-            InternalServerError("Unable to load Inline1 performance data. Check the BigQuery table configuration.")
+            InternalServerError("Unable to load Inline1 analytics data. Check the BigQuery table configuration.")
           )
         }
       }
     }
 
-  def getPerformance(testName: String): Action[AnyContent] = authAction.async { _ =>
+  def getAnalytics(testName: String): Action[AnyContent] = authAction.async { _ =>
     run {
       bigQueryService
-        .getInline1PerformanceData(testName, Channel.Inline1.toString, stage.toLowerCase)
+        .getInline1AnalyticsData(testName, Channel.Inline1.toString, stage.toLowerCase)
         .map(samples => Ok(noNulls(samples.asJson)))
     }
   }

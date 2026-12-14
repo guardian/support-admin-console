@@ -1,9 +1,9 @@
 package services
 
 import com.google.cloud.bigquery.FieldValueList
-import models.BigQueryInline1PerformanceResult
+import models.BigQueryInline1AnalyticsResult
 
-object Inline1PerformanceData {
+object Inline1AnalyticsData {
 
   def query(channelInQuery: String) = s"""SELECT
     date_hour,
@@ -18,8 +18,8 @@ object Inline1PerformanceData {
   ORDER BY 1
   """
 
-  def fromRow(row: FieldValueList): BigQueryInline1PerformanceResult =
-    BigQueryInline1PerformanceResult(
+  def fromRow(row: FieldValueList): BigQueryInline1AnalyticsResult =
+    BigQueryInline1AnalyticsResult(
       dateHour = row.get("date_hour").getStringValue,
       channel = row.get("channel").getStringValue,
       testName = row.get("test_name").getStringValue,
