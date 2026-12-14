@@ -18,6 +18,8 @@ case class ChannelSwitches(
     enableAuxia: Boolean = false,
     enableAuxiaForBanners: Boolean = false,
     auxiaBannerRolloutPercentage: Int = 100,
+    enableAuxiaForEpics: Boolean = false,
+    auxiaEpicRolloutPercentage: Int = 100, // TODO: will this be refreshed back to 100% every time it's deployed?
     enableGandalfSignInGate: Boolean = false
 )
 
@@ -27,11 +29,18 @@ object ChannelSwitches {
   private val derivedCodec = ConfiguredCodec.derived[ChannelSwitches]
   given Codec.AsObject[ChannelSwitches] = Codec.AsObject.from(
     derivedCodec.emap { switches =>
-      Either.cond(
-        switches.auxiaBannerRolloutPercentage >= 0 && switches.auxiaBannerRolloutPercentage <= 100,
-        switches,
-        "auxiaBannerRolloutPercentage must be between 0 and 100"
-      )
+      for {
+        _ <- Either.cond(
+          switches.auxiaBannerRolloutPercentage >= 0 && switches.auxiaBannerRolloutPercentage <= 100,
+          switches,
+          "auxiaBannerRolloutPercentage must be between 0 and 100"
+        )
+        _ <- Either.cond(
+          switches.auxiaEpicRolloutPercentage >= 0 && switches.auxiaEpicRolloutPercentage <= 100,
+          switches,
+          "auxiaEpicRolloutPercentage must be between 0 and 100"
+        )
+      } yield switches
     },
     derivedCodec
   )

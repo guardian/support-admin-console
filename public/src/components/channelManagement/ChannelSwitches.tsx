@@ -34,12 +34,13 @@ type SwitchName =
   | 'enableMParticle'
   | 'enableAuxia'
   | 'enableAuxiaForBanners'
+  | 'enableAuxiaForEpics'
   | 'enableGandalfSignInGate';
 
 type ChannelSwitches = Record<SwitchName, boolean> & {
   auxiaBannerRolloutPercentage: number;
+  auxiaEpicRolloutPercentage: number;
 };
-
 interface ChannelSwitchProps {
   name: SwitchName;
   label: string;
@@ -176,6 +177,31 @@ const ChannelSwitches: React.FC<InnerProps<ChannelSwitches>> = ({
             update({
               ...switches,
               auxiaBannerRolloutPercentage: value as number,
+            });
+          }}
+        />
+      </div>
+      <ChannelSwitch
+        name="enableAuxiaForEpics"
+        label="Enable Auxia for epics"
+        enabled={switches.enableAuxiaForEpics}
+        setSwitch={onSwitchChange}
+      />
+      <div>
+        <Typography id="auxia-epic-rollout-label" variant="body2">
+          growth-auxia-epic consented Variant rollout: {switches.auxiaEpicRolloutPercentage}%
+        </Typography>
+        <Slider
+          aria-labelledby="auxia-epic-rollout-label"
+          min={0}
+          max={100}
+          step={1}
+          value={switches.auxiaEpicRolloutPercentage}
+          valueLabelDisplay="auto"
+          onChange={(_, value): void => {
+            update({
+              ...switches,
+              auxiaEpicRolloutPercentage: value as number,
             });
           }}
         />

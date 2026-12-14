@@ -25,6 +25,8 @@ class ChannelSwitchesSpec extends AnyFlatSpec with Matchers with EitherValues {
       |  "enableAuxia": true,
       |  "enableAuxiaForBanners": true,
       |  "auxiaBannerRolloutPercentage": 50,
+      |  "enableAuxiaForEpics": true,
+      |  "auxiaEpicRolloutPercentage": 50,
       |  "enableGandalfSignInGate": true
       |}
       |""".stripMargin
@@ -71,6 +73,28 @@ class ChannelSwitchesSpec extends AnyFlatSpec with Matchers with EitherValues {
       val json = fullJson.replace(
         "\"auxiaBannerRolloutPercentage\": 50",
         s"\"auxiaBannerRolloutPercentage\": $percentage"
+      )
+
+      decode[ChannelSwitches](json).isLeft shouldBe true
+    }
+  }
+
+  it should "accept epic rollout percentages from 0 through 100" in {
+    List(0, 10, 50, 100).foreach { percentage =>
+      val json = fullJson.replace(
+        "\"auxiaEpicRolloutPercentage\": 50",
+        s"\"auxiaEpicRolloutPercentage\": $percentage"
+      )
+
+      decode[ChannelSwitches](json).toOption.get.auxiaEpicRolloutPercentage shouldBe percentage
+    }
+  }
+
+  it should "reject epic rollout percentages outside 0 through 100" in {
+    List(-1, 101).foreach { percentage =>
+      val json = fullJson.replace(
+        "\"auxiaEpicRolloutPercentage\": 50",
+        s"\"auxiaEpicRolloutPercentage\": $percentage"
       )
 
       decode[ChannelSwitches](json).isLeft shouldBe true
