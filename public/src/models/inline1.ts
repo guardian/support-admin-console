@@ -67,6 +67,7 @@ export interface Inline1Test extends Test {
   deviceType?: DeviceType;
   contextTargeting: PageContextTargeting;
   mParticleAudience?: number;
+  mParticleExcludeAudience?: number;
   variants: Inline1Variant[];
   controlProportionSettings?: ControlProportionSettings;
   alwaysAsk: boolean;
