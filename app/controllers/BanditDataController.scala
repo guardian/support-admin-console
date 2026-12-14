@@ -4,7 +4,7 @@ import com.gu.googleauth.AuthAction
 import com.typesafe.scalalogging.LazyLogging
 import io.circe.syntax.EncoderOps
 import play.api.mvc.{AbstractController, Action, ActionBuilder, AnyContent, ControllerComponents, Result}
-import services.{BigQueryService, DynamoBanditData}
+import services.{DynamoBanditData, LTV3Service}
 import utils.Circe.noNulls
 import zio.{Unsafe, ZIO}
 
@@ -17,7 +17,7 @@ class BanditDataController(
     stage: String,
     runtime: zio.Runtime[Any],
     dynamo: DynamoBanditData,
-    bigQueryService: BigQueryService
+    ltv3Service: LTV3Service
 )(implicit ec: ExecutionContext)
     extends AbstractController(components)
     with LazyLogging {
@@ -44,7 +44,7 @@ class BanditDataController(
 
   def getLTVDataForTest(testName: String, channel: String): Action[AnyContent] = authAction.async {
     run {
-      val result = bigQueryService.getLTV3Data(testName, channel, stage.toLowerCase)
+      val result = ltv3Service.getLTV3Data(testName, channel, stage.toLowerCase)
       result.map { data =>
         Ok(noNulls(data.asJson))
       }

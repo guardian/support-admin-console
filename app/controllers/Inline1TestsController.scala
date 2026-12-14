@@ -9,7 +9,7 @@ import play.api.libs.circe.Circe
 import play.api.mvc.{Action, ActionBuilder, AnyContent, ControllerComponents, Result}
 import services.UserPermissions.Permission
 import services.{
-  BigQueryService,
+  Inline1AnalyticsService,
   DynamoArchivedChannelTests,
   DynamoChannelTests,
   DynamoChannelTestsAudit,
@@ -33,7 +33,7 @@ class Inline1TestsController(
     dynamoArchivedTests: DynamoArchivedChannelTests,
     dynamoTestsAudit: DynamoChannelTestsAudit,
     permissionsService: DynamoPermissionsCache,
-    bigQueryService: BigQueryService
+    inline1AnalyticsService: Inline1AnalyticsService
 )(implicit executionContext: ExecutionContext)
     extends ChannelTestsController[Inline1Test](
       new AuthAndPermissionActions(
@@ -76,8 +76,8 @@ class Inline1TestsController(
 
   def getAnalytics(testName: String): Action[AnyContent] = authAction.async { _ =>
     run {
-      bigQueryService
-        .getInline1AnalyticsData(testName, Channel.Inline1.toString, stage.toLowerCase)
+      inline1AnalyticsService
+        .getInline1AnalyticsData(testName, stage.toLowerCase)
         .map(samples => Ok(noNulls(samples.asJson)))
     }
   }

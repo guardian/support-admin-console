@@ -30,6 +30,8 @@ import services.{
   DynamoSlotSpend,
   DynamoSuperMode,
   GoogleChatService,
+  Inline1AnalyticsService,
+  LTV3Service,
   NewslettersService,
   ProductCatalogCache,
   S3
@@ -153,7 +155,9 @@ class AppComponents(context: Context, stage: String)
   val sdcUrlOverride: Option[String] = sys.env.get("SDC_URL")
 
   val bigQueryClientConfig = configuration.get[String]("gcp-wif-credentials-config")
-  val bigQueryService: BigQueryService = BigQueryService(stage, bigQueryClientConfig)
+  val bigQueryClient = BigQueryService.createClient(stage, bigQueryClientConfig)
+  val ltv3Service = new LTV3Service(bigQueryClient)
+  val inline1AnalyticsService = new Inline1AnalyticsService(bigQueryClient)
 
   val productCatalogCache = new ProductCatalogCache(stage, runtime, wsClient)
 
@@ -261,7 +265,7 @@ class AppComponents(context: Context, stage: String)
     new AppsMeteringSwitchesController(authAction, controllerComponents, stage, runtime),
     new DefaultPromosController(authAction, controllerComponents, stage, runtime),
     new SuperModeController(authAction, controllerComponents, stage, runtime, dynamoSuperModeService),
-    new BanditDataController(authAction, controllerComponents, stage, runtime, dynamoBanditData, bigQueryService),
+    new BanditDataController(authAction, controllerComponents, stage, runtime, dynamoBanditData, ltv3Service),
     new ChannelTestsAuditController(authAction, controllerComponents, stage, runtime, dynamoTestsAuditService),
     assets,
     new SupportLandingPageController(
@@ -293,7 +297,7 @@ class AppComponents(context: Context, stage: String)
       dynamoArchivedChannelTests,
       dynamoTestsAuditService,
       permissionsService,
-      bigQueryService
+      inline1AnalyticsService
     ),
     new PromoCampaignsController(
       authAction,
