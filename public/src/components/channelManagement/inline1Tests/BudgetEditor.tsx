@@ -3,9 +3,23 @@ import { styled } from '@mui/material/styles';
 import React, { useEffect, useState } from 'react';
 import { fetchSlotSpend } from '../../../utils/requests';
 
-const Container = styled('div')({
+const Container = styled('div')(({ theme }) => ({
   marginTop: 16,
+  width: 324,
+  flexShrink: 0,
+  display: 'flex',
+  alignItems: 'flex-start',
+  columnGap: theme.spacing(3),
+}));
+
+const BudgetDetails = styled('div')({
   width: 160,
+  flexShrink: 0,
+});
+
+const ChartSummary = styled('div')({
+  width: 140,
+  flexShrink: 0,
 });
 
 const Heading = styled(Typography)(({ theme }) => ({
@@ -18,6 +32,16 @@ const Heading = styled(Typography)(({ theme }) => ({
 const Spend = styled(Chip)(() => ({
   fontSize: 16,
   fontWeight: 500,
+}));
+
+const BudgetPie = styled('div', {
+  shouldForwardProp: (prop) => prop !== 'percentage' && prop !== 'isOverBudget',
+})<{ percentage: number; isOverBudget: boolean }>(({ theme, percentage, isOverBudget }) => ({
+  width: 100,
+  height: 100,
+  borderRadius: '50%',
+  margin: theme.spacing(0, 'auto', 1),
+  background: `conic-gradient(${isOverBudget ? theme.palette.error.main : theme.palette.success.main} ${percentage}%, ${theme.palette.grey[200]} ${percentage}% 100%)`,
 }));
 
 interface BudgetEditorProps {
@@ -41,6 +65,11 @@ const BudgetEditor: React.FC<BudgetEditorProps> = ({
   const parsedBudget = Number(inputValue);
   const isBlank = inputValue.trim() === '';
   const hasError = isBlank || !Number.isFinite(parsedBudget) || parsedBudget < 0;
+  const spentPercentage = !hasError && parsedBudget > 0 ? (spend / parsedBudget) * 100 : null;
+  const percentageLabel =
+    spentPercentage === null
+      ? 'Set a budget above £0 to see the percentage spent'
+      : `${Number(spentPercentage.toFixed(1))}% of budget spent`;
 
   useEffect(() => {
     onValidationChange(!hasError);
@@ -62,25 +91,39 @@ const BudgetEditor: React.FC<BudgetEditorProps> = ({
 
   return (
     <Container>
-      <Heading>Budget (in £s)</Heading>
-      <TextField
-        aria-label="Budget in GBP"
-        value={inputValue}
-        onChange={(event) => updateBudget(event.target.value)}
-        error={hasError}
-        helperText={
-          isBlank ? 'Budget is required' : hasError ? 'Budget must be zero or greater' : ' '
-        }
-        required
-        type="number"
-        InputProps={{ startAdornment: <InputAdornment position="start">£</InputAdornment> }}
-        disabled={isDisabled}
-        size="small"
-      />
-      <div>
-        <Heading>Total spend so far:</Heading>
-        <Spend label={`£${spend}`} color={spend < parsedBudget ? 'success' : 'error'} />
-      </div>
+      <BudgetDetails>
+        <Heading>Budget (in £s)</Heading>
+        <TextField
+          aria-label="Budget in GBP"
+          value={inputValue}
+          onChange={(event) => updateBudget(event.target.value)}
+          error={hasError}
+          helperText={
+            isBlank ? 'Budget is required' : hasError ? 'Budget must be zero or greater' : ' '
+          }
+          required
+          type="number"
+          InputProps={{ startAdornment: <InputAdornment position="start">£</InputAdornment> }}
+          disabled={isDisabled}
+          size="small"
+          sx={{ width: 160 }}
+        />
+        <div>
+          <Heading>Total spend so far:</Heading>
+          <Spend label={`£${spend}`} color={spend < parsedBudget ? 'success' : 'error'} />
+        </div>
+      </BudgetDetails>
+      <ChartSummary>
+        <BudgetPie
+          role="img"
+          aria-label={percentageLabel}
+          percentage={Math.min(100, Math.max(0, spentPercentage ?? 0))}
+          isOverBudget={!hasError && spend >= parsedBudget}
+        />
+        <Typography variant="body2" align="center">
+          {percentageLabel}
+        </Typography>
+      </ChartSummary>
     </Container>
   );
 };
