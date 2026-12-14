@@ -25,7 +25,6 @@ import {
 import TickerEditor from '../tickerEditor';
 import BannerDesignSelector from './bannerDesignSelector';
 import IsCollapsibleEditor from './isCollapsibleEditor';
-import { isNewsletterBannerDesign } from './newsletterBannerUtils';
 import { getDefaultVariant } from './utils/defaults';
 import VariantCtasEditor from './variantCtasEditor';
 
@@ -386,6 +385,7 @@ interface VariantEditorProps {
   onDelete: () => void;
   onValidationChange: (isValid: boolean) => void;
   designs: BannerDesign[];
+  isNewsletterBanner?: boolean;
 }
 
 const VariantEditor: React.FC<VariantEditorProps> = ({
@@ -395,9 +395,9 @@ const VariantEditor: React.FC<VariantEditorProps> = ({
   onValidationChange,
   onVariantChange,
   designs,
+  isNewsletterBanner,
 }: VariantEditorProps) => {
   const setValidationStatusForField = useValidation(onValidationChange);
-  const isNewsletterDesign = isNewsletterBannerDesign(variant.template.designName, designs);
   // Memoize callbacks to prevent infinite render loops in child components
   const onMainContentChange = useCallback(
     (updatedContent: BannerContent): void =>
@@ -514,7 +514,7 @@ const VariantEditor: React.FC<VariantEditorProps> = ({
           content={variant.bannerContent}
           template={variant.template}
           showMParticleMenu={showMParticleMenu}
-          isNewsletter={isNewsletterDesign}
+          isNewsletter={isNewsletterBanner}
           onChange={onMainContentChange}
           onValidationChange={onMainContentValidationChange}
           editMode={editMode}

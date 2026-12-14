@@ -1,4 +1,4 @@
-import { Alert } from '@mui/material';
+import { Alert, FormControlLabel, Switch } from '@mui/material';
 import React, { useEffect, useRef, useState } from 'react';
 import {
   BannerContent,
@@ -38,6 +38,7 @@ import { TestMethodologyEditor } from '../TestMethodologyEditor';
 import { ValidatedTestEditorProps } from '../validatedTestEditor';
 import { DeployScheduleEditor } from './deployScheduleEditor';
 import { FrontsOnlyEditor } from './frontsOnlyEditor';
+import { NewsletterBannerDataEditor } from './newsletterBannerDataEditor';
 import { getDefaultVariant } from './utils/defaults';
 import { findMParticleTemplates } from './utils/findMParticleTemplates';
 import VariantEditor from './variantEditor';
@@ -195,6 +196,35 @@ const BannerTestEditor: React.FC<ValidatedTestEditorProps<BannerTest>> = ({
     }));
   };
 
+  const onNewsletterBannerModeChange = (isNewsletterBanner: boolean): void => {
+    updateTest((current) => ({
+      ...current,
+      isNewsletterBanner,
+      newsletterBannerData: isNewsletterBanner
+        ? (current.newsletterBannerData ?? {
+            identityName: '',
+            primaryImage: { desktop: '', mobile: '' },
+            altText: '',
+          })
+        : undefined,
+    }));
+  };
+
+  const onNewsletterBannerDataChange = (data: {
+    identityName: string;
+    primaryImage?: {
+      desktop: string;
+      mobile: string;
+      tablet?: string;
+    };
+    altText?: string;
+  }): void => {
+    updateTest((current) => ({
+      ...current,
+      newsletterBannerData: data,
+    }));
+  };
+
   const onMParticleAudienceChange = (mParticleAudience?: number): void => {
     onTestChange((current) => ({ ...current, mParticleAudience }));
   };
@@ -274,6 +304,7 @@ const BannerTestEditor: React.FC<ValidatedTestEditorProps<BannerTest>> = ({
       editMode={userHasTestLocked}
       designs={designs}
       onValidationChange={getValidationCallback(variant.name)}
+      isNewsletterBanner={test.isNewsletterBanner}
     />
   );
 
@@ -308,6 +339,17 @@ const BannerTestEditor: React.FC<ValidatedTestEditorProps<BannerTest>> = ({
 
   return (
     <Container>
+      <FormControlLabel
+        control={
+          <Switch
+            checked={test.isNewsletterBanner ?? false}
+            onChange={(event) => onNewsletterBannerModeChange(event.target.checked)}
+            disabled={!userHasTestLocked}
+          />
+        }
+        label="Enable Newsletter Banner Mode"
+      />
+
       <SectionContainer>
         <SectionHeader variant={'h3'}>Variants</SectionHeader>
         <div>
@@ -323,6 +365,17 @@ const BannerTestEditor: React.FC<ValidatedTestEditorProps<BannerTest>> = ({
           />
         </div>
       </SectionContainer>
+
+      {test.isNewsletterBanner && (
+        <SectionContainer>
+          <SectionHeader variant={'h3'}>Newsletter Banner Images & Settings</SectionHeader>
+          <NewsletterBannerDataEditor
+            newsletterBannerData={test.newsletterBannerData}
+            onNewsletterBannerDataChange={onNewsletterBannerDataChange}
+            isDisabled={!userHasTestLocked}
+          />
+        </SectionContainer>
+      )}
 
       <SectionContainer>
         <SectionHeader variant={'h3'}>Experiment Methodology</SectionHeader>
