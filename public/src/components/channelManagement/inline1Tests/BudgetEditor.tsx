@@ -62,7 +62,9 @@ const BudgetEditor: React.FC<BudgetEditorProps> = ({
   const [inputValue, setInputValue] = useState(selectedBudget?.toString() ?? '');
   const [spend, setSpend] = useState<number>(0);
 
-  const parsedBudget = Number(inputValue);
+  const roundTo2Dp = (input: number | string): number => Number(Number(input).toFixed(2));
+
+  const parsedBudget = roundTo2Dp(inputValue);
   const isBlank = inputValue.trim() === '';
   const hasError = isBlank || !Number.isFinite(parsedBudget) || parsedBudget < 0;
   const spentPercentage = !hasError && parsedBudget > 0 ? (spend / parsedBudget) * 100 : null;
@@ -76,7 +78,7 @@ const BudgetEditor: React.FC<BudgetEditorProps> = ({
   }, [hasError, onValidationChange]);
 
   useEffect(() => {
-    void fetchSlotSpend('inline1', testName).then((result) => setSpend(result.spend));
+    void fetchSlotSpend('inline1', testName).then((result) => setSpend(roundTo2Dp(result.spend)));
   }, [testName]);
 
   const updateBudget = (value: string): void => {
@@ -84,7 +86,7 @@ const BudgetEditor: React.FC<BudgetEditorProps> = ({
     const updatedBudget = Number(value);
     onBudgetChange(
       value.trim() !== '' && Number.isFinite(updatedBudget) && updatedBudget >= 0
-        ? updatedBudget
+        ? roundTo2Dp(updatedBudget)
         : undefined,
     );
   };
