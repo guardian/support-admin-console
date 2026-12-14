@@ -2,6 +2,7 @@ import { MenuItem, Select, SelectChangeEvent } from '@mui/material';
 import React, { useEffect } from 'react';
 import { BannerUi } from '../../../models/banner';
 import { BannerDesign } from '../../../models/bannerDesign';
+import { isNewsletterBannerDesign } from './newsletterBannerUtils';
 
 interface BannerDesignSelectorProps {
   designName: string;
@@ -9,6 +10,7 @@ interface BannerDesignSelectorProps {
   editMode: boolean;
   designs: BannerDesign[];
   onValidationChange: (isValid: boolean) => void;
+  isNewsletterBanner?: boolean;
 }
 
 const BannerDesignSelector: React.FC<BannerDesignSelectorProps> = ({
@@ -17,8 +19,13 @@ const BannerDesignSelector: React.FC<BannerDesignSelectorProps> = ({
   editMode,
   designs,
   onValidationChange,
+  isNewsletterBanner,
 }: BannerDesignSelectorProps) => {
-  const isValid = designs.map((d) => d.name).includes(designName);
+  const filteredDesigns = isNewsletterBanner
+    ? designs.filter((design) => isNewsletterBannerDesign(design.name, designs))
+    : designs;
+
+  const isValid = filteredDesigns.map((d) => d.name).includes(designName);
 
   const onChange = (event: SelectChangeEvent): void => {
     const designName = event.target.value;
@@ -26,9 +33,9 @@ const BannerDesignSelector: React.FC<BannerDesignSelectorProps> = ({
   };
 
   useEffect(() => {
-    const isValidBannerDesign = designs.map((d) => d.name).includes(designName);
+    const isValidBannerDesign = filteredDesigns.map((d) => d.name).includes(designName);
     onValidationChange(isValidBannerDesign);
-  }, [designName, designs, onValidationChange]);
+  }, [designName, filteredDesigns, onValidationChange]);
 
   return (
     <Select
@@ -38,7 +45,7 @@ const BannerDesignSelector: React.FC<BannerDesignSelectorProps> = ({
       error={!isValid}
       name="banner-design-selector"
     >
-      {designs.map((design) => (
+      {filteredDesigns.map((design) => (
         <MenuItem value={design.name} key={design.name}>
           {design.name}
         </MenuItem>
