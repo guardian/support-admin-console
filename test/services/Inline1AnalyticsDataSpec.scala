@@ -7,7 +7,7 @@ import org.scalatest.matchers.should.Matchers
 
 import scala.jdk.CollectionConverters._
 
-class Inline1PerformanceDataSpec extends AnyFlatSpec with Matchers {
+class Inline1AnalyticsDataSpec extends AnyFlatSpec with Matchers {
   private val warehouseChannel = "ACQUISITIONS_INLINE"
 
   "Inline1 performance query" should "use the slot spend table, named test parameter and Inline1 channel" in {
