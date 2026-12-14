@@ -14,7 +14,7 @@ class Inline1AnalyticsService(bigQuery: BigQuery) extends BigQueryService(bigQue
   }
 
   private def getBigQueryInline1AnalyticsResult(result: TableResult): List[BigQueryInline1AnalyticsResult] = {
-    result.getValues.asScala.map(toBigQueryInline1AnalyticsResult).toList
+    result.iterateAll().asScala.map(toBigQueryInline1AnalyticsResult).toList
   }
 
   def getInline1AnalyticsData(
