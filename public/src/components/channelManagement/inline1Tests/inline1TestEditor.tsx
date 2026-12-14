@@ -88,6 +88,9 @@ export const getInline1TestEditor = (
     const onMParticleAudienceChange = (mParticleAudience?: number): void =>
       onTestChange((current) => ({ ...current, mParticleAudience }));
 
+    const onMParticleExcludeAudienceChange = (mParticleExcludeAudience?: number): void =>
+      onTestChange((current) => ({ ...current, mParticleExcludeAudience }));
+
     const onMaxViewsValidationChange = (isValid: boolean): void =>
       setValidationStatusForField('maxViews', isValid);
 
@@ -211,6 +214,10 @@ export const getInline1TestEditor = (
             mParticleAudienceEditor={{
               mParticleAudience: test.mParticleAudience,
               onMParticleAudienceChange,
+            }}
+            mParticleExcludeAudienceEditor={{
+              mParticleExcludeAudience: test.mParticleExcludeAudience,
+              onMParticleExcludeAudienceChange,
             }}
           />
         </SectionContainer>
