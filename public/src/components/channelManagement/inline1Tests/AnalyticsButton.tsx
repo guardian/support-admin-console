@@ -18,7 +18,6 @@ import {
   YAxis,
 } from 'recharts';
 import useOpenable from '../../../hooks/useOpenable';
-import { fetchSlotSpend } from '../../../utils/requests';
 
 interface AnalyticsSample {
   timestamp: number;
@@ -94,18 +93,17 @@ const formatSpend = (value: number): string =>
 
 interface AnalyticsButtonProps {
   testName: string;
+  spend?: number;
 }
 
-const AnalyticsButton: React.FC<AnalyticsButtonProps> = ({ testName }) => {
+const AnalyticsButton: React.FC<AnalyticsButtonProps> = ({ testName, spend }) => {
   const [isOpen, open, close] = useOpenable();
   const titleId = useId();
   const [chartData, setChartData] = useState<AnalyticsSample[]>();
-  const [spend, setSpend] = useState<number>();
   const [error, setError] = useState<string>();
 
   const openAnalytics = (): void => {
     setChartData(undefined);
-    setSpend(undefined);
     setError(undefined);
     open();
   };
@@ -130,11 +128,10 @@ const AnalyticsButton: React.FC<AnalyticsButtonProps> = ({ testName }) => {
       })
       .then(parseAnalyticsData);
 
-    void Promise.all([analyticsRequest, fetchSlotSpend('inline1', testName)])
-      .then(([data, result]) => {
+    void analyticsRequest
+      .then((analyticsSamples) => {
         if (isActive) {
-          setChartData(data);
-          setSpend(result.spend);
+          setChartData(analyticsSamples);
         }
       })
       .catch(() => {

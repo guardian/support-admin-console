@@ -17,7 +17,6 @@ import {
 import useValidation from '../hooks/useValidation';
 import { RichTextEditorSingleLine, RteMenuConstraints } from '../richTextEditor/richTextEditor';
 import TypedRadioGroup from '../TypedRadioGroup';
-import AnalyticsButton from './AnalyticsButton';
 import BidScoreEditor from './BidScoreEditor';
 import BudgetEditor from './BudgetEditor';
 import ThemeSelector, { SelectedPalette } from './themeSelector';
@@ -606,7 +605,6 @@ const Inline1VariantEditor: React.FC<Inline1VariantEditorProps> = ({
             isDisabled={isDisabled}
             testName={testName}
           />
-          <AnalyticsButton key={testName} testName={testName} />
         </div>
       </Container>
     </>

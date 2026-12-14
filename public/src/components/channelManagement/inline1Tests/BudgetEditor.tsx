@@ -2,6 +2,7 @@ import { Chip, InputAdornment, TextField, Typography } from '@mui/material';
 import { styled } from '@mui/material/styles';
 import React, { useEffect, useState } from 'react';
 import { fetchSlotSpend } from '../../../utils/requests';
+import AnalyticsButton from './AnalyticsButton';
 
 const Container = styled('div')(({ theme }) => ({
   marginTop: 16,
@@ -60,9 +61,11 @@ const BudgetEditor: React.FC<BudgetEditorProps> = ({
   testName,
 }) => {
   const [inputValue, setInputValue] = useState(selectedBudget?.toString() ?? '');
-  const [spend, setSpend] = useState<number>(0);
+  const [slotSpend, setSlotSpend] = useState<{ testName: string; spend: number }>();
+  const totalSpend = slotSpend?.testName === testName ? slotSpend.spend : undefined;
 
   const roundTo2Dp = (input: number | string): number => Number(Number(input).toFixed(2));
+  const spend = roundTo2Dp(totalSpend ?? 0);
 
   const parsedBudget = roundTo2Dp(inputValue);
   const isBlank = inputValue.trim() === '';
@@ -80,7 +83,23 @@ const BudgetEditor: React.FC<BudgetEditorProps> = ({
   }, [hasError, onValidationChange]);
 
   useEffect(() => {
-    void fetchSlotSpend('inline1', testName).then((result) => setSpend(roundTo2Dp(result.spend)));
+    let isActive = true;
+
+    void fetchSlotSpend('inline1', testName)
+      .then(({ spend: totalSpend }) => {
+        if (isActive) {
+          setSlotSpend({ testName, spend: totalSpend });
+        }
+      })
+      .catch(() => {
+        if (isActive) {
+          setSlotSpend(undefined);
+        }
+      });
+
+    return () => {
+      isActive = false;
+    };
   }, [testName]);
 
   const updateBudget = (value: string): void => {
@@ -94,41 +113,44 @@ const BudgetEditor: React.FC<BudgetEditorProps> = ({
   };
 
   return (
-    <Container>
-      <BudgetDetails>
-        <Heading>Budget (in £s)</Heading>
-        <TextField
-          aria-label="Budget in GBP"
-          value={inputValue}
-          onChange={(event) => updateBudget(event.target.value)}
-          error={hasError}
-          helperText={
-            isBlank ? 'Budget is required' : hasError ? 'Budget must be zero or greater' : ' '
-          }
-          required
-          type="number"
-          InputProps={{ startAdornment: <InputAdornment position="start">£</InputAdornment> }}
-          disabled={isDisabled}
-          size="small"
-          sx={{ width: 160 }}
-        />
-        <div>
-          <Heading>Total spend so far:</Heading>
-          <Spend label={`£${spend}`} color={spend < parsedBudget ? 'success' : 'error'} />
-        </div>
-      </BudgetDetails>
-      <ChartSummary>
-        <BudgetPie
-          role="img"
-          aria-label={percentageLabel}
-          percentage={Math.min(100, Math.max(0, spentPercentage ?? 0))}
-          isOverBudget={!hasError && spend >= parsedBudget}
-        />
-        <Typography variant="body2" align="center">
-          {percentageLabel}
-        </Typography>
-      </ChartSummary>
-    </Container>
+    <>
+      <Container>
+        <BudgetDetails>
+          <Heading>Budget (in £s)</Heading>
+          <TextField
+            aria-label="Budget in GBP"
+            value={inputValue}
+            onChange={(event) => updateBudget(event.target.value)}
+            error={hasError}
+            helperText={
+              isBlank ? 'Budget is required' : hasError ? 'Budget must be zero or greater' : ' '
+            }
+            required
+            type="number"
+            InputProps={{ startAdornment: <InputAdornment position="start">£</InputAdornment> }}
+            disabled={isDisabled}
+            size="small"
+            sx={{ width: 160 }}
+          />
+          <div>
+            <Heading>Total spend so far:</Heading>
+            <Spend label={`£${spend}`} color={spend < parsedBudget ? 'success' : 'error'} />
+          </div>
+        </BudgetDetails>
+        <ChartSummary>
+          <BudgetPie
+            role="img"
+            aria-label={percentageLabel}
+            percentage={Math.min(100, Math.max(0, spentPercentage ?? 0))}
+            isOverBudget={!hasError && spend >= parsedBudget}
+          />
+          <Typography variant="body2" align="center">
+            {percentageLabel}
+          </Typography>
+        </ChartSummary>
+      </Container>
+      <AnalyticsButton key={testName} testName={testName} spend={totalSpend} />
+    </>
   );
 };
 
