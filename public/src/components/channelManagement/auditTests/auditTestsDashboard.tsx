@@ -123,6 +123,9 @@ export const AuditTestsDashboard: React.FC = () => {
                 <MenuItem value={'SupportLandingPage'} key={'SupportLandingPage'}>
                   SupportLandingPage
                 </MenuItem>
+                <MenuItem value={'Inline1'} key={'Inline1'}>
+                  Inline1
+                </MenuItem>
               </Select>
             </FormControl>
           </SectionContainer>
