@@ -19,7 +19,7 @@ case class ChannelSwitches(
     enableAuxiaForBanners: Boolean = false,
     auxiaBannerRolloutPercentage: Int = 100,
     enableAuxiaForEpics: Boolean = false,
-    auxiaEpicRolloutPercentage: Int = 100, // TODO: will this be refreshed back to 100% every time it's deployed?
+    auxiaEpicRolloutPercentage: Int = 0,
     enableGandalfSignInGate: Boolean = false
 )
 
