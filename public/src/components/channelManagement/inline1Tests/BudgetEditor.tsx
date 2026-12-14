@@ -71,7 +71,9 @@ const BudgetEditor: React.FC<BudgetEditorProps> = ({
   const percentageLabel =
     spentPercentage === null
       ? 'Set a budget above £0 to see the percentage spent'
-      : `${Number(spentPercentage.toFixed(1))}% of budget spent`;
+      : spentPercentage > 100
+        ? `Budget hit and spend has exceeded the allocated budget by ${Number((spentPercentage - 100).toFixed(1))}%.`
+        : `${Number(spentPercentage.toFixed(1))}% of budget spent`;
 
   useEffect(() => {
     onValidationChange(!hasError);
