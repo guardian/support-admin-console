@@ -203,7 +203,7 @@ const BannerTestEditor: React.FC<ValidatedTestEditorProps<BannerTest>> = ({
       newsletterBannerData: isNewsletterBanner
         ? (current.newsletterBannerData ?? {
             identityName: '',
-            primaryImage: { desktop: '', mobile: '' },
+            image: { desktop: '', mobile: '' },
             altText: '',
           })
         : undefined,
@@ -212,7 +212,7 @@ const BannerTestEditor: React.FC<ValidatedTestEditorProps<BannerTest>> = ({
 
   const onNewsletterBannerDataChange = (data: {
     identityName: string;
-    primaryImage?: {
+    image?: {
       desktop: string;
       mobile: string;
       tablet?: string;

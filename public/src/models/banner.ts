@@ -74,7 +74,7 @@ export interface BannerTest extends Test {
   isNewsletterBanner?: boolean;
   newsletterBannerData?: {
     identityName: string;
-    primaryImage?: {
+    image?: {
       desktop: string;
       mobile: string;
       tablet?: string;

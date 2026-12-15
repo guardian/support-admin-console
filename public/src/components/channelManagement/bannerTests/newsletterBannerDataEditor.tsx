@@ -6,7 +6,7 @@ import { NewsletterSelector } from './NewsletterSelector';
 interface NewsletterBannerDataEditorProps {
   newsletterBannerData?: {
     identityName: string;
-    primaryImage?: {
+    image?: {
       desktop: string;
       mobile: string;
       tablet?: string;
@@ -15,7 +15,7 @@ interface NewsletterBannerDataEditorProps {
   };
   onNewsletterBannerDataChange: (data: {
     identityName: string;
-    primaryImage?: {
+    image?: {
       desktop: string;
       mobile: string;
       tablet?: string;
@@ -31,17 +31,15 @@ export const NewsletterBannerDataEditor: React.FC<NewsletterBannerDataEditorProp
   isDisabled,
 }) => {
   const [newsletterTouched, setNewsletterTouched] = useState<Set<string>>(new Set());
-  const [currentNewsletter, setCurrentNewsletter] = useState<Newsletter | null>(null);
 
   const touchField = (field: string) =>
     setNewsletterTouched((current) => new Set(current).add(field));
 
   const handleNewsletterChange = (newsletter: Newsletter | null) => {
-    setCurrentNewsletter(newsletter);
-    if (newsletter && newsletterBannerData) {
+    if (newsletterBannerData) {
       onNewsletterBannerDataChange({
         ...newsletterBannerData,
-        identityName: newsletter.identityName,
+        identityName: newsletter?.identityName ?? '',
       });
     }
   };
@@ -49,7 +47,7 @@ export const NewsletterBannerDataEditor: React.FC<NewsletterBannerDataEditorProp
   return (
     <Stack spacing={2}>
       <NewsletterSelector
-        value={currentNewsletter}
+        identityName={newsletterBannerData?.identityName}
         onChange={handleNewsletterChange}
         disabled={isDisabled}
       />
@@ -63,10 +61,10 @@ export const NewsletterBannerDataEditor: React.FC<NewsletterBannerDataEditorProp
       ).map(([label, key, required]) => {
         const imageUrl =
           key === 'desktop'
-            ? newsletterBannerData?.primaryImage?.desktop
+            ? newsletterBannerData?.image?.desktop
             : key === 'mobile'
-              ? newsletterBannerData?.primaryImage?.mobile
-              : newsletterBannerData?.primaryImage?.tablet;
+              ? newsletterBannerData?.image?.mobile
+              : newsletterBannerData?.image?.tablet;
 
         return (
           <TextField
@@ -76,7 +74,7 @@ export const NewsletterBannerDataEditor: React.FC<NewsletterBannerDataEditorProp
             value={imageUrl ?? ''}
             onChange={(event) => {
               if (newsletterBannerData) {
-                const currentImage = newsletterBannerData.primaryImage ?? {
+                const currentImage = newsletterBannerData.image ?? {
                   desktop: '',
                   mobile: '',
                 };
@@ -88,7 +86,7 @@ export const NewsletterBannerDataEditor: React.FC<NewsletterBannerDataEditorProp
                       : { ...currentImage, tablet: event.target.value };
                 onNewsletterBannerDataChange({
                   ...newsletterBannerData,
-                  primaryImage: newImage,
+                  image: newImage,
                 });
               }
             }}

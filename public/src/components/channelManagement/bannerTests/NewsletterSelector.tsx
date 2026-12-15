@@ -3,7 +3,7 @@ import React, { useEffect, useState } from 'react';
 import { getNewsletters, Newsletter } from './newsletterBannerUtils';
 
 interface NewsletterSelectorProps {
-  value: Newsletter | null;
+  identityName?: string;
   onChange: (newsletter: Newsletter | null) => void;
   onValidationChange?: (isValid: boolean) => void;
   disabled?: boolean;
@@ -12,7 +12,7 @@ interface NewsletterSelectorProps {
 }
 
 export const NewsletterSelector: React.FC<NewsletterSelectorProps> = ({
-  value,
+  identityName,
   onChange,
   onValidationChange,
   disabled = false,
@@ -51,6 +51,14 @@ export const NewsletterSelector: React.FC<NewsletterSelectorProps> = ({
       });
     return () => controller.abort();
   }, [attempt, onValidationChange]);
+
+  const value = identityName
+    ? (newsletters.find((newsletter) => newsletter.identityName === identityName) ?? {
+        identityName,
+        name: identityName,
+        status: 'unavailable',
+      })
+    : null;
 
   return (
     <Box>
@@ -92,7 +100,7 @@ export const NewsletterSelector: React.FC<NewsletterSelectorProps> = ({
           />
         )}
       />
-      {value && value.status !== 'live' && (
+      {value && value.status !== 'live' && !loading && !fetchError && (
         <Alert severity="warning" sx={{ mt: 1 }}>
           This newsletter&apos;s status is {value.status}.
         </Alert>
