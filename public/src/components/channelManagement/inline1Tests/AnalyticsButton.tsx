@@ -88,7 +88,7 @@ const formatSpend = (value: number): string =>
   value.toLocaleString('en-GB', {
     style: 'currency',
     currency: 'GBP',
-    maximumFractionDigits: 6,
+    maximumFractionDigits: 2,
   });
 
 interface AnalyticsButtonProps {
@@ -196,7 +196,9 @@ const AnalyticsButton: React.FC<AnalyticsButtonProps> = ({ testName, spend }) =>
                         />
                         <YAxis
                           allowDecimals={isSpend}
-                          tickFormatter={isSpend ? (value: number) => `£${value}` : undefined}
+                          tickFormatter={
+                            isSpend ? (value: number) => formatSpend(value) : undefined
+                          }
                           label={{
                             value: isSpend ? 'Spend (GBP)' : title,
                             angle: -90,
