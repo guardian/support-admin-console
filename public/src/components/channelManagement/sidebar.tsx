@@ -1,6 +1,6 @@
 import EditIcon from '@mui/icons-material/Edit';
 import SaveIcon from '@mui/icons-material/Save';
-import { Button, FormControl, InputLabel, MenuItem, Select, Typography } from '@mui/material';
+import { Button, Typography } from '@mui/material';
 import { styled } from '@mui/material/styles';
 import React, { useState } from 'react';
 import { RegionsAndAll } from '../../utils/models';
@@ -13,6 +13,7 @@ import {
 import NewTestButton from './newTestButton';
 import TestList from './testList';
 import TestListSidebarFilterSelector from './testListSidebarFilterSelector';
+import TestListSidebarMessageTypeFilterSelector from './testListSidebarMessageTypeFilterSelector';
 import TestPriorityLabelList from './testPriorityLabelList';
 
 const Root = styled('div')({
@@ -173,23 +174,10 @@ function Sidebar<T extends Test>({
           />
         )}
         {!userHasTestListLocked && showInline1MessageTypeFilter && (
-          <FormControl fullWidth sx={{ marginTop: '8px' }}>
-            <InputLabel id="filter-message-type-select-label">Filter by Message Type</InputLabel>
-            <Select<Inline1MessageTypeFilter>
-              labelId="filter-message-type-select-label"
-              id="filter-message-type-select"
-              value={messageTypeFilter}
-              label="Filter by Message Type"
-              onChange={(event) =>
-                setMessageTypeFilter(event.target.value as Inline1MessageTypeFilter)
-              }
-            >
-              <MenuItem value="ALL">Show all tests</MenuItem>
-              <MenuItem value="Inline1SupportMessage">Supporter revenue / App download</MenuItem>
-              <MenuItem value="Inline1PuzzlesMessage">Puzzles</MenuItem>
-              <MenuItem value="Inline1NewsletterMessage">Newsletter sign ups</MenuItem>
-            </Select>
-          </FormControl>
+          <TestListSidebarMessageTypeFilterSelector
+            messageTypeFilter={messageTypeFilter}
+            handleMessageTypeFilterChange={setMessageTypeFilter}
+          />
         )}
       </ButtonsContainer>
 
