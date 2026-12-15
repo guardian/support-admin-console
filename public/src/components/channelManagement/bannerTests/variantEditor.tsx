@@ -200,7 +200,10 @@ const VariantContentEditor: React.FC<VariantContentEditorProps> = ({
       : BODY_COPY_WITHOUT_SECONDARY_CTA_RECOMMENDED_LENGTH;
 
     return [
-      getRteCopyLength([...content.paragraphs, content.highlightedText ?? '']),
+      getRteCopyLength([
+        ...content.paragraphs,
+        ...(isNewsletter ? [] : [content.highlightedText ?? '']),
+      ]),
       bodyCopyRecommendedLength,
     ];
   };
