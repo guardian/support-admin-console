@@ -1,11 +1,15 @@
 import EditIcon from '@mui/icons-material/Edit';
 import SaveIcon from '@mui/icons-material/Save';
-import { Button, Typography } from '@mui/material';
+import { Button, FormControl, InputLabel, MenuItem, Select, Typography } from '@mui/material';
 import { styled } from '@mui/material/styles';
 import React, { useState } from 'react';
 import { RegionsAndAll } from '../../utils/models';
 import BatchProcessTestButton from './batchProcessTestButton';
 import { LockStatus, Test } from './helpers/shared';
+import {
+  filterTestsByMessageType,
+  Inline1MessageTypeFilter,
+} from './inline1Tests/utils/filterTestsByMessageType';
 import NewTestButton from './newTestButton';
 import TestList from './testList';
 import TestListSidebarFilterSelector from './testListSidebarFilterSelector';
@@ -78,6 +82,10 @@ function Sidebar<T extends Test>({
   allowEditing,
 }: SidebarProps<T>): React.ReactElement<SidebarProps<T>> {
   const [regionFilter, setRegionFilter] = useState<RegionsAndAll>('ALL');
+  const [messageTypeFilter, setMessageTypeFilter] = useState<Inline1MessageTypeFilter>('ALL');
+  const showInline1MessageTypeFilter = tests.some((test) =>
+    test.variants.some((variant) => 'message' in variant),
+  );
 
   const filterTests = function (testsToFilter: Test[]): Test[] {
     if (userHasTestListLocked || 'ALL' === regionFilter) {
@@ -92,6 +100,11 @@ function Sidebar<T extends Test>({
         t.locations?.includes(regionFilter),
     );
   };
+
+  const filteredTests = filterTestsByMessageType(
+    filterTests(tests),
+    !userHasTestListLocked && showInline1MessageTypeFilter ? messageTypeFilter : 'ALL',
+  );
 
   return (
     <Root>
@@ -159,14 +172,33 @@ function Sidebar<T extends Test>({
             handleRegionFilterChange={setRegionFilter}
           />
         )}
+        {!userHasTestListLocked && showInline1MessageTypeFilter && (
+          <FormControl fullWidth sx={{ marginTop: '8px' }}>
+            <InputLabel id="filter-message-type-select-label">Filter by Message Type</InputLabel>
+            <Select<Inline1MessageTypeFilter>
+              labelId="filter-message-type-select-label"
+              id="filter-message-type-select"
+              value={messageTypeFilter}
+              label="Filter by Message Type"
+              onChange={(event) =>
+                setMessageTypeFilter(event.target.value as Inline1MessageTypeFilter)
+              }
+            >
+              <MenuItem value="ALL">Show all tests</MenuItem>
+              <MenuItem value="Inline1SupportMessage">Supporter revenue / App download</MenuItem>
+              <MenuItem value="Inline1PuzzlesMessage">Puzzles</MenuItem>
+              <MenuItem value="Inline1NewsletterMessage">Newsletter sign ups</MenuItem>
+            </Select>
+          </FormControl>
+        )}
       </ButtonsContainer>
 
       <ListsContainer>
         <PriorityLabelListContainer>
-          <TestPriorityLabelList numTests={tests.length} />
+          <TestPriorityLabelList numTests={filteredTests.length} />
         </PriorityLabelListContainer>
         <TestList
-          tests={filterTests(tests)}
+          tests={filteredTests}
           isInEditMode={userHasTestListLocked}
           selectedTestName={selectedTestName}
           onTestPriorityChange={onTestPriorityChange}
