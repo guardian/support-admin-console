@@ -6,9 +6,14 @@ import React, { useState } from 'react';
 import { RegionsAndAll } from '../../utils/models';
 import BatchProcessTestButton from './batchProcessTestButton';
 import { LockStatus, Test } from './helpers/shared';
+import {
+  filterTestsByMessageType,
+  Inline1MessageTypeFilter,
+} from './inline1Tests/utils/filterTestsByMessageType';
 import NewTestButton from './newTestButton';
 import TestList from './testList';
 import TestListSidebarFilterSelector from './testListSidebarFilterSelector';
+import TestListSidebarMessageTypeFilterSelector from './testListSidebarMessageTypeFilterSelector';
 import TestPriorityLabelList from './testPriorityLabelList';
 
 const Root = styled('div')({
@@ -78,6 +83,10 @@ function Sidebar<T extends Test>({
   allowEditing,
 }: SidebarProps<T>): React.ReactElement<SidebarProps<T>> {
   const [regionFilter, setRegionFilter] = useState<RegionsAndAll>('ALL');
+  const [messageTypeFilter, setMessageTypeFilter] = useState<Inline1MessageTypeFilter>('ALL');
+  const showInline1MessageTypeFilter = tests.some((test) =>
+    test.variants.some((variant) => 'message' in variant),
+  );
 
   const filterTests = function (testsToFilter: Test[]): Test[] {
     if (userHasTestListLocked || 'ALL' === regionFilter) {
@@ -92,6 +101,11 @@ function Sidebar<T extends Test>({
         t.locations?.includes(regionFilter),
     );
   };
+
+  const filteredTests = filterTestsByMessageType(
+    filterTests(tests),
+    !userHasTestListLocked && showInline1MessageTypeFilter ? messageTypeFilter : 'ALL',
+  );
 
   return (
     <Root>
@@ -159,14 +173,20 @@ function Sidebar<T extends Test>({
             handleRegionFilterChange={setRegionFilter}
           />
         )}
+        {!userHasTestListLocked && showInline1MessageTypeFilter && (
+          <TestListSidebarMessageTypeFilterSelector
+            messageTypeFilter={messageTypeFilter}
+            handleMessageTypeFilterChange={setMessageTypeFilter}
+          />
+        )}
       </ButtonsContainer>
 
       <ListsContainer>
         <PriorityLabelListContainer>
-          <TestPriorityLabelList numTests={tests.length} />
+          <TestPriorityLabelList numTests={filteredTests.length} />
         </PriorityLabelListContainer>
         <TestList
-          tests={filterTests(tests)}
+          tests={filteredTests}
           isInEditMode={userHasTestListLocked}
           selectedTestName={selectedTestName}
           onTestPriorityChange={onTestPriorityChange}
