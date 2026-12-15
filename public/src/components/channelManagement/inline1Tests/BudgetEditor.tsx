@@ -67,6 +67,13 @@ const BudgetEditor: React.FC<BudgetEditorProps> = ({
   const roundTo2Dp = (input: number | string): number => Number(Number(input).toFixed(2));
   const spend = roundTo2Dp(totalSpend ?? 0);
 
+  const formatSpend = (value: number): string =>
+    value.toLocaleString('en-GB', {
+      style: 'currency',
+      currency: 'GBP',
+      maximumFractionDigits: 2,
+    });
+
   const parsedBudget = roundTo2Dp(inputValue);
   const isBlank = inputValue.trim() === '';
   const hasError = isBlank || !Number.isFinite(parsedBudget) || parsedBudget < 0;
@@ -134,7 +141,7 @@ const BudgetEditor: React.FC<BudgetEditorProps> = ({
           />
           <div>
             <Heading>Total spend so far:</Heading>
-            <Spend label={`£${spend}`} color={spend < parsedBudget ? 'success' : 'error'} />
+            <Spend label={formatSpend(spend)} color={spend < parsedBudget ? 'success' : 'error'} />
           </div>
         </BudgetDetails>
         <ChartSummary>
