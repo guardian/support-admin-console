@@ -90,6 +90,18 @@ case class BannerTest(
     this.copy(channel = Some(channel))
   override def withPriority(priority: Int): BannerTest =
     this.copy(priority = Some(priority))
+
+  override def validationErrors: List[String] = {
+    if (!isNewsletterBanner.contains(true)) Nil
+    else {
+      val image = newsletterBannerData.flatMap(_.image)
+      List(
+        Option.when(!newsletterBannerData.exists(_.identityName.trim.nonEmpty))("newsletterBannerData.identityName"),
+        Option.when(!image.exists(_.desktop.trim.nonEmpty))("newsletterBannerData.image.desktop"),
+        Option.when(!image.exists(_.mobile.trim.nonEmpty))("newsletterBannerData.image.mobile")
+      ).flatten
+    }
+  }
 }
 
 object BannerTest {
