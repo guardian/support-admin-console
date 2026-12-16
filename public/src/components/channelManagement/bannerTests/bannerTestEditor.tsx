@@ -110,6 +110,7 @@ const BannerTestEditor: React.FC<ValidatedTestEditorProps<BannerTest>> = ({
 
   const onTestChangeRef = useRef(onTestChange);
   const getArticlesViewedSettingsRef = useRef(getArticlesViewedSettings);
+  const newsletterBannerDataRef = useRef(test.newsletterBannerData);
 
   useEffect(() => {
     onTestChangeRef.current = onTestChange;
@@ -220,7 +221,8 @@ const BannerTestEditor: React.FC<ValidatedTestEditorProps<BannerTest>> = ({
       isNewsletterBanner,
       variants: isNewsletterBanner ? current.variants.map(asNewsletterVariant) : current.variants,
       newsletterBannerData: isNewsletterBanner
-        ? (current.newsletterBannerData ?? {
+        ? (current.newsletterBannerData ??
+          newsletterBannerDataRef.current ?? {
             identityName: '',
             image: { desktop: '', mobile: '' },
             altText: '',
@@ -238,6 +240,7 @@ const BannerTestEditor: React.FC<ValidatedTestEditorProps<BannerTest>> = ({
     };
     altText?: string;
   }): void => {
+    newsletterBannerDataRef.current = data;
     updateTest((current) => ({
       ...current,
       newsletterBannerData: data,

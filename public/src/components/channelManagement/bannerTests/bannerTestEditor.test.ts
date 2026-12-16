@@ -25,6 +25,8 @@ let mockVariantsEditorProps:
       onVariantClone: (variant: BannerVariant, name: string) => void;
     }
   | undefined;
+let mockNewsletterDataChange:
+  ((data: NonNullable<BannerTest['newsletterBannerData']>) => void) | undefined;
 
 jest.mock('@mui/material', () => ({
   ...jest.requireActual<typeof import('@mui/material')>('@mui/material'),
@@ -135,11 +137,47 @@ describe('newsletter banner step mode', () => {
     mockVariantsEditorProps?.createVariant('standard');
     expect(getStandardTest().variants[0].bannerStepMode).toBe(BannerStepMode.TwoStepIfAllowed);
   });
+
+  it('restores edited newsletter settings when the mode is turned off and on', () => {
+    const getUpdatedTest = renderEditor({
+      ...makeBannerTest(),
+      isNewsletterBanner: true,
+      newsletterBannerData: { identityName: 'original' },
+    });
+    const editedData = {
+      identityName: 'daily',
+      image: { desktop: 'https://example.com/desktop', mobile: 'https://example.com/mobile' },
+      altText: 'Description',
+    };
+    expect(mockNewsletterDataChange).toBeDefined();
+    mockNewsletterDataChange?.(editedData);
+    mockNewsletterSwitchOnChange?.({
+      target: { checked: false },
+    } as React.ChangeEvent<HTMLInputElement>);
+    expect(getUpdatedTest().newsletterBannerData).toBeUndefined();
+    mockNewsletterSwitchOnChange?.({
+      target: { checked: true },
+    } as React.ChangeEvent<HTMLInputElement>);
+    expect(getUpdatedTest().newsletterBannerData).toEqual(editedData);
+  });
 });
 jest.mock('../TestMethodologyEditor', () => ({ TestMethodologyEditor: () => null }));
 jest.mock('./deployScheduleEditor', () => ({ DeployScheduleEditor: () => null }));
 jest.mock('./frontsOnlyEditor', () => ({ FrontsOnlyEditor: () => null }));
 jest.mock('./variantEditor', () => ({ __esModule: true, default: () => null }));
+jest.mock('./newsletterBannerDataEditor', () => {
+  const actual = jest.requireActual<typeof import('./newsletterBannerDataEditor')>(
+    './newsletterBannerDataEditor',
+  );
+  return {
+    NewsletterBannerDataEditor: (
+      props: React.ComponentProps<typeof actual.NewsletterBannerDataEditor>,
+    ) => {
+      mockNewsletterDataChange = props.onNewsletterBannerDataChange;
+      return React.createElement(actual.NewsletterBannerDataEditor, props);
+    },
+  };
+});
 
 const makeBannerTest = (): BannerTest => ({
   name: 'banner-test',
