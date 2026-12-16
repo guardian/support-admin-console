@@ -1,10 +1,11 @@
 import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { BannerTest } from '../../../models/banner';
+import { BannerStepMode, BannerTest, BannerVariant } from '../../../models/banner';
 import { UserCohort } from '../helpers/shared';
 import BannerTestEditor from './bannerTestEditor';
 import { NewsletterBannerDataEditor } from './newsletterBannerDataEditor';
 import { NewsletterSelector } from './NewsletterSelector';
+import { getDefaultVariant } from './utils/defaults';
 
 interface MockTargetAudienceSelectorProps {
   mParticleExcludeAudienceEditor?: {
@@ -16,6 +17,14 @@ interface MockTargetAudienceSelectorProps {
 let mockTargetAudienceSelectorProps: MockTargetAudienceSelectorProps | undefined;
 let mockAutocompleteOnClose: (() => void) | undefined;
 let mockAutocompleteOnBlur: (() => void) | undefined;
+let mockNewsletterSwitchOnChange:
+  ((event: React.ChangeEvent<HTMLInputElement>) => void) | undefined;
+let mockVariantsEditorProps:
+  | {
+      createVariant: (name: string) => void;
+      onVariantClone: (variant: BannerVariant, name: string) => void;
+    }
+  | undefined;
 
 jest.mock('@mui/material', () => ({
   ...jest.requireActual<typeof import('@mui/material')>('@mui/material'),
@@ -24,14 +33,22 @@ jest.mock('@mui/material', () => ({
     mockAutocompleteOnBlur = props.onBlur;
     return null;
   },
+  Switch: (props: { onChange: (event: React.ChangeEvent<HTMLInputElement>) => void }) => {
+    mockNewsletterSwitchOnChange = props.onChange;
+    return null;
+  },
 }));
+jest.mock('../../../utils/stage', () => ({ getStage: () => 'CODE' }));
 jest.mock('../../tests/variants/testVariantsSplitEditor', () => ({
   __esModule: true,
   default: () => null,
 }));
 jest.mock('../../tests/variants/variantsEditor', () => ({
   __esModule: true,
-  default: () => null,
+  default: (props: typeof mockVariantsEditorProps) => {
+    mockVariantsEditorProps = props;
+    return null;
+  },
 }));
 jest.mock('../../tests/variants/variantSummary', () => ({
   __esModule: true,
@@ -58,6 +75,66 @@ jest.mock('../testEditorTargetAudienceSelector', () => {
       return null;
     },
   };
+});
+
+describe('newsletter banner step mode', () => {
+  const renderEditor = (test: BannerTest): (() => BannerTest) => {
+    let updatedTest = test;
+    renderToStaticMarkup(
+      React.createElement(BannerTestEditor, {
+        test,
+        userHasTestLocked: true,
+        showMParticleMenu: false,
+        onTestChange: (update) => {
+          updatedTest = update(updatedTest);
+        },
+        setValidationStatusForField: () => undefined,
+      }),
+    );
+    return () => updatedTest;
+  };
+
+  it('sets all existing variants to one step when newsletter mode is enabled', () => {
+    const variant = { ...getDefaultVariant(), name: 'control' };
+    const getUpdatedTest = renderEditor({ ...makeBannerTest(), variants: [variant] });
+
+    mockNewsletterSwitchOnChange?.({
+      target: { checked: true },
+    } as React.ChangeEvent<HTMLInputElement>);
+
+    expect(getUpdatedTest().variants[0]).toMatchObject({
+      name: 'control',
+      bannerStepMode: BannerStepMode.OneStep,
+      isCollapsible: false,
+    });
+  });
+
+  it('sets new and cloned variants to one step only in newsletter mode', () => {
+    const variant = getDefaultVariant();
+    const getUpdatedTest = renderEditor({
+      ...makeBannerTest(),
+      isNewsletterBanner: true,
+      variants: [variant],
+    });
+
+    mockVariantsEditorProps?.createVariant('new');
+    mockVariantsEditorProps?.onVariantClone(variant, 'clone');
+    expect(getUpdatedTest().variants).toHaveLength(3);
+    expect(getUpdatedTest().variants).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ name: 'new', bannerStepMode: BannerStepMode.OneStep }),
+        expect.objectContaining({
+          name: 'clone',
+          bannerStepMode: BannerStepMode.OneStep,
+          isCollapsible: false,
+        }),
+      ]),
+    );
+
+    const getStandardTest = renderEditor(makeBannerTest());
+    mockVariantsEditorProps?.createVariant('standard');
+    expect(getStandardTest().variants[0].bannerStepMode).toBe(BannerStepMode.TwoStepIfAllowed);
+  });
 });
 jest.mock('../TestMethodologyEditor', () => ({ TestMethodologyEditor: () => null }));
 jest.mock('./deployScheduleEditor', () => ({ DeployScheduleEditor: () => null }));

@@ -2,6 +2,7 @@ import { Alert, FormControlLabel, Switch } from '@mui/material';
 import React, { useEffect, useRef, useState } from 'react';
 import {
   BannerContent,
+  BannerStepMode,
   BannerTest,
   BannerTestDeploySchedule,
   BannerVariant,
@@ -55,6 +56,12 @@ const testCopyHasTemplate = (test: BannerTest, template: string): boolean =>
       copyHasTemplate(variant.bannerContent, template) ||
       (variant.mobileBannerContent && copyHasTemplate(variant.mobileBannerContent, template)),
   );
+
+const asNewsletterVariant = (variant: BannerVariant): BannerVariant => ({
+  ...variant,
+  bannerStepMode: BannerStepMode.OneStep,
+  isCollapsible: false,
+});
 
 const BannerTestEditor: React.FC<ValidatedTestEditorProps<BannerTest>> = ({
   test,
@@ -146,7 +153,12 @@ const BannerTestEditor: React.FC<ValidatedTestEditorProps<BannerTest>> = ({
   const onVariantsChange = (update: (current: BannerVariant[]) => BannerVariant[]): void => {
     updateTest((current) => {
       const updatedVariantList = update(current.variants);
-      return { ...current, variants: updatedVariantList };
+      return {
+        ...current,
+        variants: current.isNewsletterBanner
+          ? updatedVariantList.map(asNewsletterVariant)
+          : updatedVariantList,
+      };
     });
   };
 
@@ -206,6 +218,7 @@ const BannerTestEditor: React.FC<ValidatedTestEditorProps<BannerTest>> = ({
     updateTest((current) => ({
       ...current,
       isNewsletterBanner,
+      variants: isNewsletterBanner ? current.variants.map(asNewsletterVariant) : current.variants,
       newsletterBannerData: isNewsletterBanner
         ? (current.newsletterBannerData ?? {
             identityName: '',
