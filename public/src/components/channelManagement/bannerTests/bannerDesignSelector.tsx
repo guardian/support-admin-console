@@ -21,9 +21,9 @@ const BannerDesignSelector: React.FC<BannerDesignSelectorProps> = ({
   onValidationChange,
   isNewsletterBanner,
 }: BannerDesignSelectorProps) => {
-  const filteredDesigns = isNewsletterBanner
-    ? designs.filter((design) => isNewsletterBannerDesign(design.name, designs))
-    : designs;
+  const filteredDesigns = designs.filter(
+    (design) => isNewsletterBannerDesign(design.name, designs) === !!isNewsletterBanner,
+  );
 
   const isValid = filteredDesigns.map((d) => d.name).includes(designName);
 
