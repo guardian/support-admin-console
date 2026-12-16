@@ -1,11 +1,11 @@
 import CloseIcon from '@mui/icons-material/Close';
 import EmailIcon from '@mui/icons-material/Email';
-import { Alert } from '@mui/material';
 import { styled } from '@mui/material/styles';
 import React from 'react';
 import { BannerDesign, HexColour } from '../../../models/bannerDesign';
 import { hexColourToString } from '../../../utils/bannerDesigns';
 import { withPreviewStyles } from '../previewContainer';
+import { defaultBannerImage, defaultNewsletterBannerColours } from './utils/defaults';
 
 const Frame = styled('div')({
   containerType: 'inline-size',
@@ -194,20 +194,11 @@ const cssColour = (colour: HexColour): string => `#${hexColourToString(colour)}`
 
 const NewsletterBannerPreview: React.FC<{ design: BannerDesign }> = ({ design }) => {
   const newsletter = design.colours.newsletterBanner;
-  const image = design.headerImage;
-  if (
-    !newsletter?.actionColor ||
-    !newsletter.emailInputTextColor ||
-    !newsletter.emailInputBackgroundColor ||
-    !image
-  ) {
-    return <Alert severity="error">Newsletter preview settings are missing.</Alert>;
-  }
-
+  const image = design.headerImage ?? defaultBannerImage;
   const basic = design.colours.basic;
   const close = design.colours.closeButton.default;
-  const action = cssColour(newsletter.actionColor);
-  const divider = newsletter.divider ? cssColour(newsletter.divider) : '#DCDCDC';
+  const action = cssColour(newsletter?.actionColor ?? defaultNewsletterBannerColours.actionColor);
+  const divider = cssColour(newsletter?.divider ?? defaultNewsletterBannerColours.divider);
 
   return (
     <Frame role="img" aria-label="Newsletter banner preview">
@@ -226,9 +217,10 @@ const NewsletterBannerPreview: React.FC<{ design: BannerDesign }> = ({ design })
               <Badge
                 style={{
                   backgroundColor: action,
-                  color: newsletter.frequencyIconColor
-                    ? cssColour(newsletter.frequencyIconColor)
-                    : '#FFFFFF',
+                  color: cssColour(
+                    newsletter?.frequencyIconColor ??
+                      defaultNewsletterBannerColours.frequencyIconColor,
+                  ),
                 }}
               >
                 <EmailIcon />
@@ -248,13 +240,23 @@ const NewsletterBannerPreview: React.FC<{ design: BannerDesign }> = ({ design })
             </TextAndImage>
             <Form>
               <div>
-                <InputLabel style={{ color: cssColour(newsletter.emailInputTextColor) }}>
+                <InputLabel
+                  style={{
+                    color: cssColour(
+                      newsletter?.emailInputTextColor ??
+                        defaultNewsletterBannerColours.emailInputTextColor,
+                    ),
+                  }}
+                >
                   Enter your email
                 </InputLabel>
                 <Input
                   style={{
-                    backgroundColor: cssColour(newsletter.emailInputBackgroundColor),
-                    borderColor: newsletter.emailInputBorderColor
+                    backgroundColor: cssColour(
+                      newsletter?.emailInputBackgroundColor ??
+                        defaultNewsletterBannerColours.emailInputBackgroundColor,
+                    ),
+                    borderColor: newsletter?.emailInputBorderColor
                       ? cssColour(newsletter.emailInputBorderColor)
                       : '#707070',
                   }}
@@ -262,12 +264,14 @@ const NewsletterBannerPreview: React.FC<{ design: BannerDesign }> = ({ design })
               </div>
               <Signup
                 style={{
-                  backgroundColor: newsletter.signupButtonBackgroundColor
-                    ? cssColour(newsletter.signupButtonBackgroundColor)
-                    : action,
-                  color: newsletter.signupButtonTextColor
-                    ? cssColour(newsletter.signupButtonTextColor)
-                    : '#FFFFFF',
+                  backgroundColor: cssColour(
+                    newsletter?.signupButtonBackgroundColor ??
+                      defaultNewsletterBannerColours.signupButtonBackgroundColor,
+                  ),
+                  color: cssColour(
+                    newsletter?.signupButtonTextColor ??
+                      defaultNewsletterBannerColours.signupButtonTextColor,
+                  ),
                 }}
               >
                 Sign up
