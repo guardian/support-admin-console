@@ -148,6 +148,7 @@ const VariantContentEditor: React.FC<VariantContentEditorProps> = ({
   const onChangeRef = useRef(onChange);
   const contentRef = useRef(content);
   const setValidationStatusForField = useValidation(onValidationChange);
+  const ctaIsValidRef = useRef(true);
 
   useEffect(() => {
     onChangeRef.current = onChange;
@@ -158,6 +159,7 @@ const VariantContentEditor: React.FC<VariantContentEditorProps> = ({
     handleSubmit,
     control,
     trigger,
+    clearErrors,
 
     formState: { errors },
   } = useForm<FormData>({
@@ -168,6 +170,15 @@ const VariantContentEditor: React.FC<VariantContentEditorProps> = ({
   useEffect(() => {
     void trigger();
   }, [trigger]);
+
+  useEffect(() => {
+    if (isNewsletter) {
+      clearErrors('highlightedText');
+    } else {
+      void trigger('highlightedText');
+    }
+    setValidationStatusForField('cta', !!isNewsletter || ctaIsValidRef.current);
+  }, [isNewsletter, clearErrors, trigger, setValidationStatusForField]);
 
   useEffect(() => {
     onChangeRef.current({
@@ -181,9 +192,15 @@ const VariantContentEditor: React.FC<VariantContentEditorProps> = ({
     const isValid =
       errors.heading === undefined &&
       errors.paragraphs === undefined &&
-      errors.highlightedText === undefined;
+      (isNewsletter === true || errors.highlightedText === undefined);
     setValidationStatusForField('copy', isValid);
-  }, [errors.heading, errors.paragraphs, errors.highlightedText, setValidationStatusForField]);
+  }, [
+    errors.heading,
+    errors.paragraphs,
+    errors.highlightedText,
+    isNewsletter,
+    setValidationStatusForField,
+  ]);
 
   const updatePrimaryCta = (updatedCta?: Cta): void => {
     onChange({ ...content, cta: updatedCta });
@@ -363,22 +380,23 @@ const VariantContentEditor: React.FC<VariantContentEditorProps> = ({
           )}
         </div>
 
-        {!isNewsletter && (
-          <ButtonsContainer>
-            <SectionHeader variant="h4">{`Buttons${labelSuffix}`}</SectionHeader>
+        <ButtonsContainer style={{ display: isNewsletter ? 'none' : undefined }}>
+          <SectionHeader variant="h4">{`Buttons${labelSuffix}`}</SectionHeader>
 
-            <VariantCtasEditor
-              primaryCta={content.cta}
-              secondaryCta={content.secondaryCta}
-              updatePrimaryCta={updatePrimaryCta}
-              updateSecondaryCta={updateSecondaryCta}
-              isDisabled={!editMode}
-              onValidationChange={(isValid) => setValidationStatusForField('cta', isValid)}
-              supportSecondaryCta={true}
-              isPrimaryCtaUrlDisabled={isPrimaryCtaUrlDisabled}
-            />
-          </ButtonsContainer>
-        )}
+          <VariantCtasEditor
+            primaryCta={content.cta}
+            secondaryCta={content.secondaryCta}
+            updatePrimaryCta={updatePrimaryCta}
+            updateSecondaryCta={updateSecondaryCta}
+            isDisabled={!editMode}
+            onValidationChange={(isValid) => {
+              ctaIsValidRef.current = isValid;
+              setValidationStatusForField('cta', !!isNewsletter || isValid);
+            }}
+            supportSecondaryCta={true}
+            isPrimaryCtaUrlDisabled={isPrimaryCtaUrlDisabled}
+          />
+        </ButtonsContainer>
       </ContentContainer>
     </>
   );
@@ -405,6 +423,7 @@ const VariantEditor: React.FC<VariantEditorProps> = ({
   isNewsletterBanner,
 }: VariantEditorProps) => {
   const setValidationStatusForField = useValidation(onValidationChange);
+  const tickerIsValidRef = useRef(true);
   // Memoize callbacks to prevent infinite render loops in child components
   const onMainContentChange = useCallback(
     (updatedContent: BannerContent): void =>
@@ -492,10 +511,14 @@ const VariantEditor: React.FC<VariantEditorProps> = ({
     designs.find((d) => d.name === variant.template.designName)?.visual?.kind === 'ChoiceCards';
 
   useEffect(() => {
-    if (!designHasChoiceCards) {
+    if (isNewsletterBanner || !designHasChoiceCards) {
       setValidationStatusForField('choiceCardsSettings', true);
     }
-  }, [designHasChoiceCards, setValidationStatusForField]);
+  }, [designHasChoiceCards, isNewsletterBanner, setValidationStatusForField]);
+
+  useEffect(() => {
+    setValidationStatusForField('ticker', !!isNewsletterBanner || tickerIsValidRef.current);
+  }, [isNewsletterBanner, setValidationStatusForField]);
 
   return (
     <Container>
@@ -605,23 +628,24 @@ const VariantEditor: React.FC<VariantEditorProps> = ({
         </SectionContainer>
       )}
 
-      {!isNewsletterBanner && (
-        <SectionContainer>
-          <SectionHeader variant="h4">Ticker</SectionHeader>
+      <SectionContainer style={{ display: isNewsletterBanner ? 'none' : undefined }}>
+        <SectionHeader variant="h4">Ticker</SectionHeader>
 
-          <TickerEditor
-            tickerSettings={variant.tickerSettings}
-            updateTickerSettings={(tickerSettings) =>
-              onVariantChange((current) => ({
-                ...current,
-                tickerSettings,
-              }))
-            }
-            isDisabled={!editMode}
-            onValidationChange={(isValid) => setValidationStatusForField('ticker', isValid)}
-          />
-        </SectionContainer>
-      )}
+        <TickerEditor
+          tickerSettings={variant.tickerSettings}
+          updateTickerSettings={(tickerSettings) =>
+            onVariantChange((current) => ({
+              ...current,
+              tickerSettings,
+            }))
+          }
+          isDisabled={!editMode}
+          onValidationChange={(isValid) => {
+            tickerIsValidRef.current = isValid;
+            setValidationStatusForField('ticker', !!isNewsletterBanner || isValid);
+          }}
+        />
+      </SectionContainer>
       <SectionContainer>
         <SectionHeader variant="h4">Two step banner</SectionHeader>
         <IsCollapsibleEditor

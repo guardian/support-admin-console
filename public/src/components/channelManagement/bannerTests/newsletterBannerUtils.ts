@@ -9,14 +9,6 @@ export interface Newsletter {
   signUpDescription?: string | null;
 }
 
-export const newsletterCopy = (newsletter: Newsletter): { heading: string; body: string } => {
-  const headline = newsletter.signUpHeadline?.trim();
-  return {
-    heading: headline === '' ? newsletter.name : (headline ?? newsletter.name),
-    body: newsletter.signUpDescription ?? '',
-  };
-};
-
 export const validImageUrl = (value: string, required: boolean): boolean => {
   if (!value.trim()) {
     return !required;
