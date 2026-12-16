@@ -447,11 +447,6 @@ const VariantEditor: React.FC<VariantEditorProps> = ({
     [setValidationStatusForField],
   );
 
-  const onTemplateValidationChange = useCallback(
-    (isValid: boolean): void => setValidationStatusForField('template', isValid),
-    [setValidationStatusForField],
-  );
-
   const onChoiceCardsValidationChange = useCallback(
     (isValid: boolean): void => setValidationStatusForField('choiceCardsSettings', isValid),
     [setValidationStatusForField],
@@ -535,7 +530,6 @@ const VariantEditor: React.FC<VariantEditorProps> = ({
             }
             editMode={editMode}
             designs={designs}
-            onValidationChange={onTemplateValidationChange}
             isNewsletterBanner={isNewsletterBanner}
           />
         </BannerDesignSelectorContainer>
