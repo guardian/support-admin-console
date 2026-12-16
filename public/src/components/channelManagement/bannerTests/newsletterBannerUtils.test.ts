@@ -1,3 +1,8 @@
+import { isNewsletterBannerDesign } from '../../../models/bannerDesign';
+import {
+  applyNewsletterBannerTheme,
+  createDefaultBannerDesign,
+} from '../bannerDesigns/utils/defaults';
 import { getNewsletters, newsletterBannerValidation } from './newsletterBannerUtils';
 
 const completeData = {
@@ -7,6 +12,23 @@ const completeData = {
     mobile: 'https://example.com/mobile.jpg',
   },
 };
+
+describe('newsletter banner design detection', () => {
+  it('uses newsletter colours independently of the theme name', () => {
+    const standard = createDefaultBannerDesign('standard');
+    const newsletter = applyNewsletterBannerTheme(createDefaultBannerDesign('newsletter'));
+
+    expect(isNewsletterBannerDesign(standard)).toBe(false);
+    expect(isNewsletterBannerDesign(newsletter)).toBe(true);
+    expect(
+      isNewsletterBannerDesign({
+        ...standard,
+        colourTheme: 'another-theme',
+        colours: { ...standard.colours, newsletterBanner: {} },
+      }),
+    ).toBe(true);
+  });
+});
 
 describe('newsletter banner validation', () => {
   it('does not require newsletter data when the mode is off', () => {
