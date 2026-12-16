@@ -625,6 +625,7 @@ const VariantEditor: React.FC<VariantEditorProps> = ({
       <SectionContainer>
         <SectionHeader variant="h4">Two step banner</SectionHeader>
         <IsCollapsibleEditor
+          isCollapsible={variant.isCollapsible}
           bannerStepMode={isNewsletterBanner ? BannerStepMode.OneStep : variant.bannerStepMode}
           isDisabled={!editMode || !!isNewsletterBanner}
           updateBannerStepModeSettings={updateBannerStepModeSettings}
