@@ -14,19 +14,25 @@ const completeData = {
 };
 
 describe('newsletter banner design detection', () => {
-  it('uses newsletter colours independently of the theme name', () => {
+  it('uses the visual kind for new designs', () => {
     const standard = createDefaultBannerDesign('standard');
     const newsletter = applyNewsletterBannerTheme(createDefaultBannerDesign('newsletter'));
 
     expect(isNewsletterBannerDesign(standard)).toBe(false);
+    expect(newsletter.visual).toEqual({ kind: 'Newsletter' });
     expect(isNewsletterBannerDesign(newsletter)).toBe(true);
     expect(
       isNewsletterBannerDesign({
         ...standard,
-        colourTheme: 'another-theme',
         colours: { ...standard.colours, newsletterBanner: {} },
       }),
-    ).toBe(true);
+    ).toBe(false);
+  });
+
+  it('recognises legacy newsletter designs without a visual', () => {
+    const newsletter = applyNewsletterBannerTheme(createDefaultBannerDesign('newsletter'));
+
+    expect(isNewsletterBannerDesign({ ...newsletter, visual: undefined })).toBe(true);
   });
 });
 

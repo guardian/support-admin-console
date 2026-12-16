@@ -33,7 +33,7 @@ export const applyNewsletterBannerTheme = (design: BannerDesign): BannerDesign =
   ...design,
   style: undefined,
   colourTheme: newsletterBannerThemeId,
-  visual: undefined,
+  visual: { kind: 'Newsletter' },
   fonts: undefined,
   headerImage: {
     mobileUrl: defaultBannerImage.mobileUrl,

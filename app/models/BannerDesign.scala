@@ -56,6 +56,8 @@ object BannerDesignVisual {
       buttonSelectOpacity: Option[Double] = None
   ) extends BannerDesignVisual
 
+  case class Newsletter(kind: String = "Newsletter") extends BannerDesignVisual
+
   given Configuration = Configuration.default.withDiscriminator("kind")
 }
 

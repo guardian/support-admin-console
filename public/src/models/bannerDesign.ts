@@ -75,7 +75,12 @@ export interface ChoiceCardsDesign {
   pillTextColour?: HexColour;
   pillBackgroundColour?: HexColour;
 }
-export type BannerDesignVisual = BannerDesignImage | ChoiceCardsDesign;
+
+export interface NewsletterBannerVisual {
+  kind: 'Newsletter';
+}
+
+export type BannerDesignVisual = BannerDesignImage | ChoiceCardsDesign | NewsletterBannerVisual;
 
 export type FontSize = 'small' | 'medium' | 'large';
 
@@ -120,4 +125,5 @@ export type BannerDesign = {
 } & BannerDesignProps;
 
 export const isNewsletterBannerDesign = (design: BannerDesign): boolean =>
-  design.colours.newsletterBanner != null;
+  design.visual?.kind === 'Newsletter' ||
+  (design.visual == null && design.colours.newsletterBanner != null);

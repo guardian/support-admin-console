@@ -41,6 +41,15 @@ class Scala3JsonCompatibilitySpec extends AnyFlatSpec with Matchers with EitherV
     }
   }
 
+  "newsletter visual codecs" should "preserve the kind discriminator" in {
+    val expected = parse("""{"kind":"Newsletter"}""").value
+
+    val visual = expected.as[BannerDesignVisual].value
+
+    visual shouldBe BannerDesignVisual.Newsletter()
+    visual.asJson shouldBe expected
+  }
+
   "banner design codecs" should "round-trip nested colours and enum values" in {
     val colour = HexColour("1", "2", "3", "rgb")
     val cta = CtaDesign(CtaStateDesign(colour, colour, None))

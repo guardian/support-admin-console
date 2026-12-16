@@ -249,7 +249,7 @@ const BannerDesignForm: React.FC<Props> = ({
                 onChange={applySelectedPalette}
                 initialStyleId={design.style}
                 initialThemeId={design.colourTheme}
-                visualKind={design.visual?.kind ?? 'Image'}
+                visualKind={design.visual?.kind === 'ChoiceCards' ? 'ChoiceCards' : 'Image'}
                 isDisabled={isDisabled}
               />
             )}
