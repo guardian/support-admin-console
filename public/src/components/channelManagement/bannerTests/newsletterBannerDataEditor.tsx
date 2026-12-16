@@ -1,27 +1,13 @@
 import { Stack, TextField } from '@mui/material';
-import React, { useState } from 'react';
-import { Newsletter, validImageUrl } from './newsletterBannerUtils';
+import React from 'react';
+import { Controller, useForm } from 'react-hook-form';
+import { BannerTest } from '../../../models/banner';
+import { Newsletter, newsletterBannerValidation } from './newsletterBannerUtils';
 import { NewsletterSelector } from './NewsletterSelector';
 
 interface NewsletterBannerDataEditorProps {
-  newsletterBannerData?: {
-    identityName: string;
-    image?: {
-      desktop: string;
-      mobile: string;
-      tablet?: string;
-    };
-    altText?: string;
-  };
-  onNewsletterBannerDataChange: (data: {
-    identityName: string;
-    image?: {
-      desktop: string;
-      mobile: string;
-      tablet?: string;
-    };
-    altText?: string;
-  }) => void;
+  newsletterBannerData?: BannerTest['newsletterBannerData'];
+  onNewsletterBannerDataChange: (data: NonNullable<BannerTest['newsletterBannerData']>) => void;
   isDisabled: boolean;
 }
 
@@ -30,26 +16,46 @@ export const NewsletterBannerDataEditor: React.FC<NewsletterBannerDataEditorProp
   onNewsletterBannerDataChange,
   isDisabled,
 }) => {
-  const [newsletterTouched, setNewsletterTouched] = useState<Set<string>>(new Set());
-
-  const touchField = (field: string) =>
-    setNewsletterTouched((current) => new Set(current).add(field));
+  const data: NonNullable<BannerTest['newsletterBannerData']> = newsletterBannerData ?? {
+    identityName: '',
+  };
+  const validation = newsletterBannerValidation({ isNewsletterBanner: true, newsletterBannerData });
+  const {
+    control,
+    formState: { touchedFields },
+  } = useForm({
+    defaultValues: {
+      identityName: data.identityName,
+      desktop: data.image?.desktop ?? '',
+      mobile: data.image?.mobile ?? '',
+      tablet: data.image?.tablet ?? '',
+    },
+  });
 
   const handleNewsletterChange = (newsletter: Newsletter | null) => {
-    if (newsletterBannerData) {
-      onNewsletterBannerDataChange({
-        ...newsletterBannerData,
-        identityName: newsletter?.identityName ?? '',
-      });
-    }
+    onNewsletterBannerDataChange({
+      ...data,
+      identityName: newsletter?.identityName ?? '',
+    });
   };
 
   return (
     <Stack spacing={2}>
-      <NewsletterSelector
-        identityName={newsletterBannerData?.identityName}
-        onChange={handleNewsletterChange}
-        disabled={isDisabled}
+      <Controller
+        name="identityName"
+        control={control}
+        render={({ field }) => (
+          <NewsletterSelector
+            identityName={field.value}
+            onChange={(newsletter) => {
+              field.onChange(newsletter?.identityName ?? '');
+              handleNewsletterChange(newsletter);
+            }}
+            onTouched={field.onBlur}
+            disabled={isDisabled}
+            showValidationError={!!touchedFields.identityName}
+          />
+        )}
       />
 
       {(
@@ -59,47 +65,36 @@ export const NewsletterBannerDataEditor: React.FC<NewsletterBannerDataEditorProp
           ['Tablet image URL', 'tablet', false],
         ] as const
       ).map(([label, key, required]) => {
-        const imageUrl =
-          key === 'desktop'
-            ? newsletterBannerData?.image?.desktop
-            : key === 'mobile'
-              ? newsletterBannerData?.image?.mobile
-              : newsletterBannerData?.image?.tablet;
-
         return (
-          <TextField
-            key={label}
-            label={label}
-            required={required}
-            value={imageUrl ?? ''}
-            onChange={(event) => {
-              if (newsletterBannerData) {
-                const currentImage = newsletterBannerData.image ?? {
-                  desktop: '',
-                  mobile: '',
-                };
-                const newImage =
-                  key === 'desktop'
-                    ? { ...currentImage, desktop: event.target.value }
-                    : key === 'mobile'
-                      ? { ...currentImage, mobile: event.target.value }
-                      : { ...currentImage, tablet: event.target.value };
-                onNewsletterBannerDataChange({
-                  ...newsletterBannerData,
-                  image: newImage,
-                });
-              }
-            }}
-            onBlur={() => touchField(label)}
-            disabled={isDisabled}
-            error={newsletterTouched.has(label) && !validImageUrl(imageUrl ?? '', required)}
-            helperText={
-              newsletterTouched.has(label) && !validImageUrl(imageUrl ?? '', required)
-                ? 'Enter a valid HTTPS URL'
-                : required
-                  ? undefined
-                  : 'Defaults to the desktop image'
-            }
+          <Controller
+            key={key}
+            name={key}
+            control={control}
+            render={({ field: { ref, ...field } }) => (
+              <TextField
+                {...field}
+                inputRef={ref}
+                label={label}
+                required={required}
+                onChange={(event) => {
+                  field.onChange(event);
+                  const currentImage = data.image ?? { desktop: '', mobile: '' };
+                  onNewsletterBannerDataChange({
+                    ...data,
+                    image: { ...currentImage, [key]: event.target.value },
+                  });
+                }}
+                disabled={isDisabled}
+                error={!!touchedFields[key] && !validation[key]}
+                helperText={
+                  touchedFields[key] && !validation[key]
+                    ? 'Enter a valid HTTPS URL'
+                    : required
+                      ? undefined
+                      : 'Defaults to the desktop image'
+                }
+              />
+            )}
           />
         );
       })}
@@ -108,12 +103,10 @@ export const NewsletterBannerDataEditor: React.FC<NewsletterBannerDataEditorProp
         label="Image alt text"
         value={newsletterBannerData?.altText ?? ''}
         onChange={(e) => {
-          if (newsletterBannerData) {
-            onNewsletterBannerDataChange({
-              ...newsletterBannerData,
-              altText: e.target.value,
-            });
-          }
+          onNewsletterBannerDataChange({
+            ...data,
+            altText: e.target.value,
+          });
         }}
         disabled={isDisabled}
       />

@@ -5,19 +5,23 @@ import { getNewsletters, Newsletter } from './newsletterBannerUtils';
 interface NewsletterSelectorProps {
   identityName?: string;
   onChange: (newsletter: Newsletter | null) => void;
+  onTouched?: () => void;
   onValidationChange?: (isValid: boolean) => void;
   disabled?: boolean;
   label?: string;
   required?: boolean;
+  showValidationError?: boolean;
 }
 
 export const NewsletterSelector: React.FC<NewsletterSelectorProps> = ({
   identityName,
   onChange,
+  onTouched,
   onValidationChange,
   disabled = false,
   label = 'Newsletter',
   required = true,
+  showValidationError = true,
 }) => {
   const [newsletters, setNewsletters] = useState<Newsletter[]>([]);
   const [loading, setLoading] = useState(true);
@@ -52,7 +56,7 @@ export const NewsletterSelector: React.FC<NewsletterSelectorProps> = ({
     return () => controller.abort();
   }, [attempt, onValidationChange]);
 
-  const value = identityName
+  const value = identityName?.trim()
     ? (newsletters.find((newsletter) => newsletter.identityName === identityName) ?? {
         identityName,
         name: identityName,
@@ -87,15 +91,19 @@ export const NewsletterSelector: React.FC<NewsletterSelectorProps> = ({
         getOptionLabel={(option) => option.identityName}
         isOptionEqualToValue={(option, val) => option.identityName === val.identityName}
         onChange={(_, selected) => onChange(selected)}
+        onBlur={onTouched}
+        onClose={onTouched}
         disabled={disabled || loading || !!fetchError}
         renderInput={(params) => (
           <TextField
             {...params}
             label={label}
             required={required}
-            error={required && !value && !loading}
+            error={showValidationError && required && !value && !loading}
             helperText={
-              required && !value && !loading ? `Select a ${label.toLowerCase()}` : undefined
+              showValidationError && required && !value && !loading
+                ? `Select a ${label.toLowerCase()}`
+                : undefined
             }
           />
         )}

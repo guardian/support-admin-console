@@ -39,6 +39,7 @@ import { ValidatedTestEditorProps } from '../validatedTestEditor';
 import { DeployScheduleEditor } from './deployScheduleEditor';
 import { FrontsOnlyEditor } from './frontsOnlyEditor';
 import { NewsletterBannerDataEditor } from './newsletterBannerDataEditor';
+import { newsletterBannerValidation } from './newsletterBannerUtils';
 import { getDefaultVariant } from './utils/defaults';
 import { findMParticleTemplates } from './utils/findMParticleTemplates';
 import VariantEditor from './variantEditor';
@@ -70,6 +71,11 @@ const BannerTestEditor: React.FC<ValidatedTestEditorProps<BannerTest>> = ({
   useEffect(() => {
     setValidationStatusForField('articleCountTemplate', articleCountTemplateError === undefined);
   }, [articleCountTemplateError, setValidationStatusForField]);
+
+  const newsletterIsValid = Object.values(newsletterBannerValidation(test)).every(Boolean);
+  useEffect(() => {
+    setValidationStatusForField('newsletterBannerData', newsletterIsValid);
+  }, [newsletterIsValid, setValidationStatusForField]);
 
   const [designs, setDesigns] = useState<BannerDesign[]>([]);
 

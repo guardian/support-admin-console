@@ -1,3 +1,4 @@
+import { BannerTest } from '../../../models/banner';
 import { BannerDesign } from '../../../models/bannerDesign';
 
 export interface Newsletter {
@@ -25,6 +26,18 @@ export const validImageUrl = (value: string, required: boolean): boolean => {
   } catch {
     return false;
   }
+};
+
+export const newsletterBannerValidation = (
+  test: Pick<BannerTest, 'isNewsletterBanner' | 'newsletterBannerData'>,
+): { newsletter: boolean; desktop: boolean; mobile: boolean; tablet: boolean } => {
+  const data = test.newsletterBannerData;
+  return {
+    newsletter: !test.isNewsletterBanner || Boolean(data?.identityName.trim()),
+    desktop: !test.isNewsletterBanner || validImageUrl(data?.image?.desktop ?? '', true),
+    mobile: !test.isNewsletterBanner || validImageUrl(data?.image?.mobile ?? '', true),
+    tablet: !test.isNewsletterBanner || validImageUrl(data?.image?.tablet ?? '', false),
+  };
 };
 
 export const getNewsletters = (data: unknown): Newsletter[] => {

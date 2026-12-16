@@ -3,6 +3,8 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { BannerTest } from '../../../models/banner';
 import { UserCohort } from '../helpers/shared';
 import BannerTestEditor from './bannerTestEditor';
+import { NewsletterBannerDataEditor } from './newsletterBannerDataEditor';
+import { NewsletterSelector } from './NewsletterSelector';
 
 interface MockTargetAudienceSelectorProps {
   mParticleExcludeAudienceEditor?: {
@@ -12,7 +14,17 @@ interface MockTargetAudienceSelectorProps {
 }
 
 let mockTargetAudienceSelectorProps: MockTargetAudienceSelectorProps | undefined;
+let mockAutocompleteOnClose: (() => void) | undefined;
+let mockAutocompleteOnBlur: (() => void) | undefined;
 
+jest.mock('@mui/material', () => ({
+  ...jest.requireActual<typeof import('@mui/material')>('@mui/material'),
+  Autocomplete: (props: { onClose?: () => void; onBlur?: () => void }) => {
+    mockAutocompleteOnClose = props.onClose;
+    mockAutocompleteOnBlur = props.onBlur;
+    return null;
+  },
+}));
 jest.mock('../../tests/variants/testVariantsSplitEditor', () => ({
   __esModule: true,
   default: () => null,
@@ -99,6 +111,39 @@ describe('BannerTestEditor mParticle exclusion audience', () => {
     expect(updatedTest.mParticleExcludeAudience).toBe(456);
     expect(updatedTest.mParticleAudience).toBe(123);
     expect(updatedTest.campaignName).toBe('Campaign A');
+  });
+
+  describe('newsletter banner validation feedback', () => {
+    it('does not show image errors before fields are touched', () => {
+      const markup = renderToStaticMarkup(
+        React.createElement(NewsletterBannerDataEditor, {
+          newsletterBannerData: {
+            identityName: '',
+            image: { desktop: '', mobile: '', tablet: 'invalid' },
+          },
+          onNewsletterBannerDataChange: () => undefined,
+          isDisabled: false,
+        }),
+      );
+
+      expect(markup).not.toContain('Enter a valid HTTPS URL');
+    });
+
+    it('marks the newsletter field touched when the dropdown closes or loses focus', () => {
+      const onTouched = jest.fn();
+      renderToStaticMarkup(
+        React.createElement(NewsletterSelector, {
+          onChange: () => undefined,
+          onTouched,
+        }),
+      );
+
+      expect(mockAutocompleteOnClose).toBeDefined();
+      expect(mockAutocompleteOnBlur).toBeDefined();
+      mockAutocompleteOnClose?.();
+      mockAutocompleteOnBlur?.();
+      expect(onTouched).toHaveBeenCalledTimes(2);
+    });
   });
 
   it('clears the exclusion audience ID while retaining the other Banner Test fields', () => {
