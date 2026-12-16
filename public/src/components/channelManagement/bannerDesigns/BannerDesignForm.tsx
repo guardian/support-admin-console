@@ -8,6 +8,7 @@ import {
   BannerDesignHeaderImage,
   BannerDesignVisual,
   FontSize,
+  isNewsletterBannerDesign,
 } from '../../../models/bannerDesign';
 import { stringToHexColour } from '../../../utils/bannerDesigns';
 import { BannerDesignUsage } from './BannerDesignUsage';
@@ -17,11 +18,7 @@ import { HeadlineSizeEditor } from './HeadlineSizeEditor';
 import NewsletterBannerPreview from './NewsletterBannerPreview';
 import PaletteSelector, { SelectedPalette } from './PaletteSelector';
 import type { ThemeColours } from './utils/colourThemes';
-import {
-  applyNewsletterBannerTheme,
-  createDefaultBannerDesign,
-  newsletterBannerThemeId,
-} from './utils/defaults';
+import { applyNewsletterBannerTheme, createDefaultBannerDesign } from './utils/defaults';
 
 type Props = {
   design: BannerDesign;
@@ -92,7 +89,7 @@ const BannerDesignForm: React.FC<Props> = ({
   isDisabled,
   onChange,
 }: Props) => {
-  const isNewsletter = design.colourTheme === newsletterBannerThemeId;
+  const isNewsletter = isNewsletterBannerDesign(design);
 
   const onValidationChange = (fieldName: string, isValid: boolean): void => {
     setValidationStatus(fieldName, isValid);

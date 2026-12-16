@@ -1,12 +1,8 @@
 import { BannerTest } from '../../../models/banner';
-import { BannerDesign } from '../../../models/bannerDesign';
 
 export interface Newsletter {
   identityName: string;
-  name: string;
   status: string;
-  signUpHeadline?: string | null;
-  signUpDescription?: string | null;
 }
 
 export const validImageUrl = (value: string, required: boolean): boolean => {
@@ -47,16 +43,8 @@ export const getNewsletters = (data: unknown): Newsletter[] => {
     return (
       'identityName' in value &&
       typeof value.identityName === 'string' &&
-      'name' in value &&
-      typeof value.name === 'string' &&
       'status' in value &&
-      typeof value.status === 'string' &&
-      (!('signUpHeadline' in value) ||
-        value.signUpHeadline == null ||
-        typeof value.signUpHeadline === 'string') &&
-      (!('signUpDescription' in value) ||
-        value.signUpDescription == null ||
-        typeof value.signUpDescription === 'string')
+      typeof value.status === 'string'
     );
   };
   if (!newsletters.every(isNewsletter)) {
@@ -65,13 +53,4 @@ export const getNewsletters = (data: unknown): Newsletter[] => {
   return newsletters
     .filter((newsletter) => newsletter.status !== 'cancelled')
     .sort((a, b) => a.identityName.localeCompare(b.identityName));
-};
-
-export const isNewsletterBannerDesign = (designName: string, designs: BannerDesign[]): boolean => {
-  const design = designs.find((d) => d.name === designName);
-  if (!design) {
-    return false;
-  }
-  const colours = design.colours;
-  return 'newsletterBanner' in colours && colours.newsletterBanner !== undefined;
 };

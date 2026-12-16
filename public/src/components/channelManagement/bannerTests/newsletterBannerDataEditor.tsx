@@ -11,6 +11,13 @@ interface NewsletterBannerDataEditorProps {
   isDisabled: boolean;
 }
 
+interface NewsletterFormFields {
+  identityName: string;
+  desktop: string;
+  mobile: string;
+  tablet: string;
+}
+
 export const NewsletterBannerDataEditor: React.FC<NewsletterBannerDataEditorProps> = ({
   newsletterBannerData,
   onNewsletterBannerDataChange,
@@ -23,14 +30,7 @@ export const NewsletterBannerDataEditor: React.FC<NewsletterBannerDataEditorProp
   const {
     control,
     formState: { touchedFields },
-  } = useForm({
-    defaultValues: {
-      identityName: data.identityName,
-      desktop: data.image?.desktop ?? '',
-      mobile: data.image?.mobile ?? '',
-      tablet: data.image?.tablet ?? '',
-    },
-  });
+  } = useForm<NewsletterFormFields>();
 
   const handleNewsletterChange = (newsletter: Newsletter | null) => {
     onNewsletterBannerDataChange({
@@ -46,11 +46,8 @@ export const NewsletterBannerDataEditor: React.FC<NewsletterBannerDataEditorProp
         control={control}
         render={({ field }) => (
           <NewsletterSelector
-            identityName={field.value}
-            onChange={(newsletter) => {
-              field.onChange(newsletter?.identityName ?? '');
-              handleNewsletterChange(newsletter);
-            }}
+            identityName={data.identityName}
+            onChange={handleNewsletterChange}
             onTouched={field.onBlur}
             disabled={isDisabled}
             showValidationError={!!touchedFields.identityName}
@@ -70,14 +67,15 @@ export const NewsletterBannerDataEditor: React.FC<NewsletterBannerDataEditorProp
             key={key}
             name={key}
             control={control}
-            render={({ field: { ref, ...field } }) => (
+            render={({ field: { ref, name, onBlur } }) => (
               <TextField
-                {...field}
                 inputRef={ref}
+                name={name}
+                onBlur={onBlur}
                 label={label}
                 required={required}
+                value={data.image?.[key] ?? ''}
                 onChange={(event) => {
-                  field.onChange(event);
                   const currentImage = data.image ?? { desktop: '', mobile: '' };
                   onNewsletterBannerDataChange({
                     ...data,

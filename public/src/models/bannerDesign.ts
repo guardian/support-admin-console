@@ -118,3 +118,6 @@ export type BannerDesign = {
   isNew?: boolean;
   lockStatus?: LockStatus;
 } & BannerDesignProps;
+
+export const isNewsletterBannerDesign = (design: BannerDesign): boolean =>
+  design.colours.newsletterBanner != null;

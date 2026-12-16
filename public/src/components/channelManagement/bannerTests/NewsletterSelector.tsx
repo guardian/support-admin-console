@@ -59,7 +59,6 @@ export const NewsletterSelector: React.FC<NewsletterSelectorProps> = ({
   const value = identityName?.trim()
     ? (newsletters.find((newsletter) => newsletter.identityName === identityName) ?? {
         identityName,
-        name: identityName,
         status: 'unavailable',
       })
     : null;

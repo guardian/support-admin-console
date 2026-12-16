@@ -17,12 +17,11 @@ import { grey } from '@mui/material/colors';
 import { styled } from '@mui/material/styles';
 import React from 'react';
 import useOpenable from '../../../hooks/useOpenable';
-import { BannerDesign, Status } from '../../../models/bannerDesign';
+import { BannerDesign, isNewsletterBannerDesign, Status } from '../../../models/bannerDesign';
 import LiveSwitch from '../../shared/liveSwitch';
 import { LockStatus } from '../helpers/shared';
 import { BannerDesignPreview } from './BannerDesignPreview';
 import { LockDetails } from './LockDetails';
-import { newsletterBannerThemeId } from './utils/defaults';
 
 const Container = styled('header')(({ theme }) => ({
   display: 'flex',
@@ -214,9 +213,7 @@ const StickyTopBar: React.FC<Props> = ({
               </Button>
             </>
           )}
-          {design.colourTheme !== newsletterBannerThemeId && (
-            <BannerDesignPreview design={design} />
-          )}
+          {!isNewsletterBannerDesign(design) && <BannerDesignPreview design={design} />}
         </LockContainer>
       </ButtonsContainer>
     </Container>

@@ -1,8 +1,7 @@
 import { MenuItem, Select, SelectChangeEvent } from '@mui/material';
 import React, { useEffect } from 'react';
 import { BannerUi } from '../../../models/banner';
-import { BannerDesign } from '../../../models/bannerDesign';
-import { isNewsletterBannerDesign } from './newsletterBannerUtils';
+import { BannerDesign, isNewsletterBannerDesign } from '../../../models/bannerDesign';
 
 interface BannerDesignSelectorProps {
   designName: string;
@@ -22,10 +21,10 @@ const BannerDesignSelector: React.FC<BannerDesignSelectorProps> = ({
   isNewsletterBanner,
 }: BannerDesignSelectorProps) => {
   const filteredDesigns = designs.filter(
-    (design) => isNewsletterBannerDesign(design.name, designs) === !!isNewsletterBanner,
+    (design) => isNewsletterBannerDesign(design) === !!isNewsletterBanner,
   );
 
-  const isValid = filteredDesigns.map((d) => d.name).includes(designName);
+  const isValid = filteredDesigns.some((design) => design.name === designName);
 
   const onChange = (event: SelectChangeEvent): void => {
     const designName = event.target.value;
@@ -33,9 +32,8 @@ const BannerDesignSelector: React.FC<BannerDesignSelectorProps> = ({
   };
 
   useEffect(() => {
-    const isValidBannerDesign = filteredDesigns.map((d) => d.name).includes(designName);
-    onValidationChange(isValidBannerDesign);
-  }, [designName, filteredDesigns, onValidationChange]);
+    onValidationChange(isValid);
+  }, [isValid, onValidationChange]);
 
   return (
     <Select
