@@ -1,5 +1,6 @@
 package models
 
+import io.circe.Json
 import io.circe.syntax._
 import io.circe.parser.parse
 import models.promos.ProductCatalog.{BillingPeriod, GuardianWeeklyRatePlans, Pricing, ProductDetails, RatePlan}
@@ -112,6 +113,31 @@ class Scala3JsonCompatibilitySpec extends AnyFlatSpec with Matchers with EitherV
     val encoded = design.asJson
     encoded.hcursor.downField("colours").downField("newsletterBanner").focus shouldBe Some(json)
     encoded.as[BannerDesign].value shouldBe design
+  }
+
+  it should "reject malformed standard colours instead of decoding them as newsletter colours" in {
+    val colour = """{"r":"05","g":"29","b":"62","kind":"hex"}"""
+    val basic =
+      s"""{"background":$colour,"bodyText":$colour,"headerText":$colour,"articleCountText":$colour,"logo":$colour}"""
+    val cta = s"""{"default":{"text":$colour,"background":$colour,"border":null}}"""
+    val newsletter = parse(s"""{"basic":$basic,"closeButton":$cta,"newsletterBanner":{}}""").value
+    val standardFields = parse(
+      s"""{"highlightedText":{"text":$colour,"highlight":$colour},"primaryCta":$cta,"secondaryCta":$cta,"ticker":{"filledProgress":$colour,"progressBarBackground":$colour,"headlineColour":$colour,"totalColour":$colour,"goalColour":$colour}}"""
+    ).value
+    val fullPalette = newsletter.deepMerge(standardFields)
+
+    newsletter.as[DesignColours].value shouldBe a[NewsletterBannerDesignColours]
+    val decoded = fullPalette.as[DesignColours].value
+    decoded shouldBe a[BannerDesignColours]
+    decoded.asJson shouldBe fullPalette
+
+    List("highlightedText", "primaryCta", "secondaryCta", "ticker").foreach { field =>
+      val malformed = fullPalette.mapObject(_.add(field, Json.Null))
+      malformed.as[DesignColours].isLeft shouldBe true
+
+      val incomplete = newsletter.mapObject(_.add(field, Json.Null))
+      incomplete.as[DesignColours].isLeft shouldBe true
+    }
   }
 
   "configured choice card codecs" should "preserve product discriminators and enum values" in {

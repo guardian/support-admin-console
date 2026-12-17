@@ -194,10 +194,13 @@ object DesignColours {
     case colours: BannerDesignColours           => BannerDesignColours.encoder(colours)
     case colours: NewsletterBannerDesignColours => newsletterEncoder(colours)
   }
-  implicit val decoder: Decoder[DesignColours] =
-    BannerDesignColours.decoder
-      .map(identity[DesignColours])
-      .or(newsletterDecoder.map(identity[DesignColours]))
+  implicit val decoder: Decoder[DesignColours] = Decoder.instance { cursor =>
+    val standardFields = List("highlightedText", "primaryCta", "secondaryCta", "ticker")
+    if (standardFields.exists(field => cursor.downField(field).succeeded))
+      BannerDesignColours.decoder(cursor).map(identity[DesignColours])
+    else
+      newsletterDecoder(cursor).map(identity[DesignColours])
+  }
 }
 
 case class BannerDesign(
