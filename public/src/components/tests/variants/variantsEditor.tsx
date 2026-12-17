@@ -19,6 +19,7 @@ interface VariantsEditorProps<V extends Variant> {
   renderVariantSummary: (variant: V) => React.ReactElement;
   onVariantDelete: (variantName: string) => void;
   onVariantClone: (originalVariant: V, variantName: string) => void;
+  keepMountedAfterExpansion?: boolean;
 }
 
 function VariantsEditor<V extends Variant>({
@@ -30,8 +31,10 @@ function VariantsEditor<V extends Variant>({
   renderVariantSummary,
   onVariantDelete,
   onVariantClone,
+  keepMountedAfterExpansion = false,
 }: VariantsEditorProps<V>): React.ReactElement<VariantsEditorProps<V>> {
   const [selectedVariantKey, setSelectedVariantKey] = useState<string | null>(null);
+  const [mountedVariantKeys, setMountedVariantKeys] = useState<Set<string>>(new Set());
   const previousTestNameRef = useRef<string | undefined>(testName);
 
   // unselect a variant if the test changes
@@ -42,8 +45,25 @@ function VariantsEditor<V extends Variant>({
     }
   }, [testName]);
 
-  const onVariantSelected = (variantKey: string): void =>
+  const onVariantSelected = (variantKey: string): void => {
+    if (keepMountedAfterExpansion && variantKey !== selectedVariantKey) {
+      setMountedVariantKeys((current) => new Set(current).add(variantKey));
+    }
     setSelectedVariantKey(variantKey === selectedVariantKey ? null : variantKey);
+  };
+
+  const onVariantDeleted = (variantName: string): void => {
+    if (keepMountedAfterExpansion) {
+      const variantKey = `${testName}-${variantName}`;
+      setMountedVariantKeys((current) => {
+        const updated = new Set(current);
+        updated.delete(variantKey);
+        return updated;
+      });
+      setSelectedVariantKey((current) => (current === variantKey ? null : current));
+    }
+    onVariantDelete(variantName);
+  };
 
   const variantKeys = variants.map((variant) => `${testName}-${variant.name}`);
 
@@ -57,10 +77,11 @@ function VariantsEditor<V extends Variant>({
         existingNames={variantNames}
         editMode={editMode}
         selectedVariantKey={selectedVariantKey}
+        mountedVariantKeys={keepMountedAfterExpansion ? mountedVariantKeys : undefined}
         onVariantSelected={onVariantSelected}
         renderVariantEditor={renderVariantEditor}
         renderVariantSummary={renderVariantSummary}
-        onVariantDelete={onVariantDelete}
+        onVariantDelete={onVariantDeleted}
         onVariantClone={onVariantClone}
       />
 

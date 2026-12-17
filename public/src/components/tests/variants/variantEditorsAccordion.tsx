@@ -22,6 +22,7 @@ interface VariantEditorsAccordionProps<V extends Variant> {
   existingNames: string[];
   editMode: boolean;
   selectedVariantKey: string | null;
+  mountedVariantKeys?: ReadonlySet<string>;
   onVariantSelected: (variantKey: string) => void;
   renderVariantEditor: (variant: V) => React.ReactElement;
   renderVariantSummary: (variant: V) => React.ReactElement;
@@ -35,6 +36,7 @@ function VariantEditorsAccordion<V extends Variant>({
   existingNames,
   editMode,
   selectedVariantKey,
+  mountedVariantKeys,
   onVariantSelected,
   renderVariantEditor,
   renderVariantSummary,
@@ -54,7 +56,8 @@ function VariantEditorsAccordion<V extends Variant>({
           >
             {renderVariantSummary(variant)}
             <AccordionDetails>
-              {variantKey === selectedVariantKey && renderVariantEditor(variant)}
+              {(variantKey === selectedVariantKey || mountedVariantKeys?.has(variantKey)) &&
+                renderVariantEditor(variant)}
             </AccordionDetails>
             <AccordionActions>
               <CloneVariantButton

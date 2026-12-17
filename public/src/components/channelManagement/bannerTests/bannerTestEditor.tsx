@@ -1,12 +1,13 @@
-import { Alert } from '@mui/material';
+import { Alert, FormControlLabel, Switch } from '@mui/material';
 import React, { useEffect, useRef, useState } from 'react';
 import {
   BannerContent,
+  BannerStepMode,
   BannerTest,
   BannerTestDeploySchedule,
   BannerVariant,
 } from '../../../models/banner';
-import { BannerDesign } from '../../../models/bannerDesign';
+import { BannerDesign, isNewsletterBannerDesign } from '../../../models/bannerDesign';
 import {
   BannerDesignsResponse,
   fetchFrontendSettings,
@@ -38,6 +39,8 @@ import { TestMethodologyEditor } from '../TestMethodologyEditor';
 import { ValidatedTestEditorProps } from '../validatedTestEditor';
 import { DeployScheduleEditor } from './deployScheduleEditor';
 import { FrontsOnlyEditor } from './frontsOnlyEditor';
+import { NewsletterBannerDataEditor } from './newsletterBannerDataEditor';
+import { newsletterBannerValidation } from './newsletterBannerUtils';
 import { getDefaultVariant } from './utils/defaults';
 import { findMParticleTemplates } from './utils/findMParticleTemplates';
 import VariantEditor from './variantEditor';
@@ -53,6 +56,12 @@ const testCopyHasTemplate = (test: BannerTest, template: string): boolean =>
       copyHasTemplate(variant.bannerContent, template) ||
       (variant.mobileBannerContent && copyHasTemplate(variant.mobileBannerContent, template)),
   );
+
+const asNewsletterVariant = (variant: BannerVariant): BannerVariant => ({
+  ...variant,
+  bannerStepMode: BannerStepMode.OneStep,
+  isCollapsible: false,
+});
 
 const BannerTestEditor: React.FC<ValidatedTestEditorProps<BannerTest>> = ({
   test,
@@ -70,14 +79,35 @@ const BannerTestEditor: React.FC<ValidatedTestEditorProps<BannerTest>> = ({
     setValidationStatusForField('articleCountTemplate', articleCountTemplateError === undefined);
   }, [articleCountTemplateError, setValidationStatusForField]);
 
-  const [designs, setDesigns] = useState<BannerDesign[]>([]);
+  const newsletterIsValid = Object.values(newsletterBannerValidation(test)).every(Boolean);
+  useEffect(() => {
+    setValidationStatusForField('newsletterBannerData', newsletterIsValid);
+  }, [newsletterIsValid, setValidationStatusForField]);
+
+  const [designs, setDesigns] = useState<BannerDesign[] | null>(null);
+  const [designLoadFailed, setDesignLoadFailed] = useState(false);
+
+  const compatibleDesignNames = new Set(
+    designs
+      ?.filter((design) => isNewsletterBannerDesign(design) === !!test.isNewsletterBanner)
+      .map((design) => design.name),
+  );
+  const invalidDesignVariants = test.variants.filter(
+    (variant) => !compatibleDesignNames.has(variant.template.designName),
+  );
+  const variantDesignsAreValid = designs !== null && invalidDesignVariants.length === 0;
+  useEffect(() => {
+    setValidationStatusForField('variantDesigns', variantDesignsAreValid);
+  }, [variantDesignsAreValid, setValidationStatusForField]);
 
   const fetchBannerDesigns = (): void => {
-    void fetchFrontendSettings(FrontendSettingsType.BannerDesigns).then(
-      (response: BannerDesignsResponse) => {
+    void fetchFrontendSettings<BannerDesignsResponse>(FrontendSettingsType.BannerDesigns)
+      .then((response) => {
         setDesigns(response.bannerDesigns.filter((design) => design.status === 'Live'));
-      },
-    );
+      })
+      .catch(() => {
+        setDesignLoadFailed(true);
+      });
   };
 
   useEffect(() => {
@@ -96,6 +126,10 @@ const BannerTestEditor: React.FC<ValidatedTestEditorProps<BannerTest>> = ({
 
   const onTestChangeRef = useRef(onTestChange);
   const getArticlesViewedSettingsRef = useRef(getArticlesViewedSettings);
+  const newsletterBannerDataRef = useRef(test.newsletterBannerData);
+  const standardStepSettingsRef = useRef(
+    new Map<string, Pick<BannerVariant, 'bannerStepMode' | 'isCollapsible'>>(),
+  );
 
   useEffect(() => {
     onTestChangeRef.current = onTestChange;
@@ -139,11 +173,18 @@ const BannerTestEditor: React.FC<ValidatedTestEditorProps<BannerTest>> = ({
   const onVariantsChange = (update: (current: BannerVariant[]) => BannerVariant[]): void => {
     updateTest((current) => {
       const updatedVariantList = update(current.variants);
-      return { ...current, variants: updatedVariantList };
+      return {
+        ...current,
+        variants: current.isNewsletterBanner
+          ? updatedVariantList.map(asNewsletterVariant)
+          : updatedVariantList,
+      };
     });
   };
 
   const onVariantDelete = (deletedVariantName: string): void => {
+    standardStepSettingsRef.current.delete(deletedVariantName);
+    setValidationStatusForField(`variant:${deletedVariantName}`, true);
     onVariantsChange((current) => current.filter((variant) => variant.name !== deletedVariantName));
   };
 
@@ -195,6 +236,62 @@ const BannerTestEditor: React.FC<ValidatedTestEditorProps<BannerTest>> = ({
     }));
   };
 
+  const onNewsletterBannerModeChange = (isNewsletterBanner: boolean): void => {
+    updateTest((current) => {
+      if (isNewsletterBanner && !current.isNewsletterBanner) {
+        standardStepSettingsRef.current = new Map(
+          current.variants.map((variant) => [
+            variant.name,
+            {
+              bannerStepMode: variant.bannerStepMode,
+              isCollapsible: variant.isCollapsible,
+            },
+          ]),
+        );
+      }
+
+      const variants = isNewsletterBanner
+        ? current.variants.map(asNewsletterVariant)
+        : current.variants.map((variant) => {
+            const settings = standardStepSettingsRef.current.get(variant.name);
+            return settings ? { ...variant, ...settings } : variant;
+          });
+      if (!isNewsletterBanner) {
+        standardStepSettingsRef.current.clear();
+      }
+
+      return {
+        ...current,
+        isNewsletterBanner,
+        variants,
+        newsletterBannerData: isNewsletterBanner
+          ? (current.newsletterBannerData ??
+            newsletterBannerDataRef.current ?? {
+              identityName: '',
+              image: { desktop: '', mobile: '' },
+              altText: '',
+            })
+          : undefined,
+      };
+    });
+  };
+
+  const onNewsletterBannerDataChange = (data: {
+    identityName: string;
+    image?: {
+      desktop: string;
+      mobile: string;
+      tablet?: string;
+    };
+    altText?: string;
+  }): void => {
+    newsletterBannerDataRef.current = data;
+    updateTest((current) => ({
+      ...current,
+      newsletterBannerData: data,
+    }));
+  };
+
   const onMParticleAudienceChange = (mParticleAudience?: number): void => {
     onTestChange((current) => ({ ...current, mParticleAudience }));
   };
@@ -237,7 +334,7 @@ const BannerTestEditor: React.FC<ValidatedTestEditorProps<BannerTest>> = ({
   const getValidationCallback = (variantName: string): ((isValid: boolean) => void) => {
     if (!validationCallbacksRef.current.has(variantName)) {
       validationCallbacksRef.current.set(variantName, (isValid: boolean): void =>
-        setValidationStatusRef.current(variantName, isValid),
+        setValidationStatusRef.current(`variant:${variantName}`, isValid),
       );
     }
     return validationCallbacksRef.current.get(variantName)!;
@@ -268,13 +365,13 @@ const BannerTestEditor: React.FC<ValidatedTestEditorProps<BannerTest>> = ({
     <VariantEditor
       key={`banner-${test.name}-${variant.name}`}
       variant={variant}
-      isNewsletter={test.name.startsWith('NEWSLETTER')}
       showMParticleMenu={showMParticleMenu}
       onVariantChange={getVariantChangeCallback(variant.name)}
       onDelete={(): void => onVariantDelete(variant.name)}
       editMode={userHasTestLocked}
-      designs={designs}
+      designs={designs ?? []}
       onValidationChange={getValidationCallback(variant.name)}
+      isNewsletterBanner={test.isNewsletterBanner}
     />
   );
 
@@ -309,11 +406,34 @@ const BannerTestEditor: React.FC<ValidatedTestEditorProps<BannerTest>> = ({
 
   return (
     <Container>
+      <FormControlLabel
+        control={
+          <Switch
+            checked={test.isNewsletterBanner ?? false}
+            onChange={(event) => onNewsletterBannerModeChange(event.target.checked)}
+            disabled={!userHasTestLocked}
+          />
+        }
+        label="Enable Newsletter Banner Mode"
+      />
+
       <SectionContainer>
         <SectionHeader variant={'h3'}>Variants</SectionHeader>
+        {designLoadFailed && (
+          <Alert severity="error">
+            Unable to load banner designs. Please reload and try again.
+          </Alert>
+        )}
+        {designs !== null && invalidDesignVariants.length > 0 && (
+          <Alert severity="error">
+            Select a compatible banner design for:{' '}
+            {invalidDesignVariants.map((v) => v.name).join(', ')}
+          </Alert>
+        )}
         <div>
           <VariantsEditor
             variants={test.variants}
+            keepMountedAfterExpansion
             createVariant={createVariant}
             testName={test.name}
             editMode={userHasTestLocked}
@@ -324,6 +444,17 @@ const BannerTestEditor: React.FC<ValidatedTestEditorProps<BannerTest>> = ({
           />
         </div>
       </SectionContainer>
+
+      {test.isNewsletterBanner && (
+        <SectionContainer>
+          <SectionHeader variant={'h3'}>Newsletter Banner Images & Settings</SectionHeader>
+          <NewsletterBannerDataEditor
+            newsletterBannerData={test.newsletterBannerData}
+            onNewsletterBannerDataChange={onNewsletterBannerDataChange}
+            isDisabled={!userHasTestLocked}
+          />
+        </SectionContainer>
+      )}
 
       <SectionContainer>
         <SectionHeader variant={'h3'}>Experiment Methodology</SectionHeader>
