@@ -1,6 +1,6 @@
 package models
 
-import io.circe.Json
+import io.circe.{CursorOp, Json}
 import io.circe.syntax._
 import io.circe.parser.parse
 import models.promos.ProductCatalog.{BillingPeriod, GuardianWeeklyRatePlans, Pricing, ProductDetails, RatePlan}
@@ -84,10 +84,10 @@ class Scala3JsonCompatibilitySpec extends AnyFlatSpec with Matchers with EitherV
   it should "preserve newsletter colours while omitting absent optional colours" in {
     val colour = """{"r":"05","g":"29","b":"62","kind":"hex"}"""
     val json = parse(s"""{"actionColor":$colour,"divider":$colour}""").value
-    val newsletterColours = json.as[NewsletterBannerColours].value
+    val newsletterColours = json.as[NewsletterBannerDesignColours.Colours].value
 
     newsletterColours.asJson shouldBe json
-    newsletterColours.asJson.as[NewsletterBannerColours].value shouldBe newsletterColours
+    newsletterColours.asJson.as[NewsletterBannerDesignColours.Colours].value shouldBe newsletterColours
 
     val hex = HexColour("05", "29", "62", "hex")
     val cta = CtaDesign(CtaStateDesign(hex, hex, None))
@@ -96,16 +96,12 @@ class Scala3JsonCompatibilitySpec extends AnyFlatSpec with Matchers with EitherV
       style = None,
       colourTheme = Some("newsletter-stakes"),
       status = BannerDesignStatus.Draft,
-      visual = None,
+      visual = Some(BannerDesignVisual.Newsletter()),
       headerImage = None,
-      colours = BannerDesignColours(
+      colours = NewsletterBannerDesignColours(
         BannerDesignBasicColours(hex, hex, hex, hex, hex),
-        BannerDesignHighlightedTextColours(hex, hex),
-        cta,
-        cta,
-        cta,
-        TickerDesign(hex, hex, Some(hex), Some(hex), Some(hex)),
-        Some(newsletterColours)
+        newsletterColours,
+        cta
       ),
       lockStatus = None,
       fonts = None
@@ -113,9 +109,21 @@ class Scala3JsonCompatibilitySpec extends AnyFlatSpec with Matchers with EitherV
     val encoded = design.asJson
     encoded.hcursor.downField("colours").downField("newsletterBanner").focus shouldBe Some(json)
     encoded.as[BannerDesign].value shouldBe design
+
+    val withoutVisual = encoded.mapObject(_.add("visual", Json.Null))
+    withoutVisual.as[BannerDesign].value.colours shouldBe design.colours
+    List(
+      """{"kind":"ChoiceCards"}""",
+      """{"kind":"Image","mobileUrl":"mobile","tabletUrl":"tablet","desktopUrl":"desktop","altText":"alt"}"""
+    ).foreach { visual =>
+      val visualJson = parse(visual).value
+      val decoded = encoded.mapObject(_.add("visual", visualJson)).as[BannerDesign].value
+      decoded.visual shouldBe Some(visualJson.as[BannerDesignVisual].value)
+      decoded.colours shouldBe design.colours
+    }
   }
 
-  it should "reject malformed standard colours instead of decoding them as newsletter colours" in {
+  it should "use the standard schema when standard colour fields are present" in {
     val colour = """{"r":"05","g":"29","b":"62","kind":"hex"}"""
     val basic =
       s"""{"background":$colour,"bodyText":$colour,"headerText":$colour,"articleCountText":$colour,"logo":$colour}"""
@@ -124,15 +132,22 @@ class Scala3JsonCompatibilitySpec extends AnyFlatSpec with Matchers with EitherV
     val standardFields = parse(
       s"""{"highlightedText":{"text":$colour,"highlight":$colour},"primaryCta":$cta,"secondaryCta":$cta,"ticker":{"filledProgress":$colour,"progressBarBackground":$colour,"headlineColour":$colour,"totalColour":$colour,"goalColour":$colour}}"""
     ).value
-    val fullPalette = newsletter.deepMerge(standardFields)
+    val standard = newsletter.mapObject(_.remove("newsletterBanner")).deepMerge(standardFields)
+    val mixed = newsletter.deepMerge(standardFields)
 
     newsletter.as[DesignColours].value shouldBe a[NewsletterBannerDesignColours]
-    val decoded = fullPalette.as[DesignColours].value
+    val decoded = standard.as[DesignColours].value
     decoded shouldBe a[BannerDesignColours]
-    decoded.asJson shouldBe fullPalette
+    decoded.asJson shouldBe standard
+    mixed.as[DesignColours].value.asJson shouldBe standard
+    mixed.as[BannerDesignColours].value.asJson shouldBe standard
+    standard.mapObject(_.add("newsletterBanner", Json.Null)).as[BannerDesignColours].value.asJson shouldBe standard
+
+    val malformedTicker = mixed.mapObject(_.add("ticker", Json.Null))
+    malformedTicker.as[DesignColours].swap.value.history should contain(CursorOp.DownField("ticker"))
 
     List("highlightedText", "primaryCta", "secondaryCta", "ticker").foreach { field =>
-      val malformed = fullPalette.mapObject(_.add(field, Json.Null))
+      val malformed = standard.mapObject(_.add(field, Json.Null))
       malformed.as[DesignColours].isLeft shouldBe true
 
       val incomplete = newsletter.mapObject(_.add(field, Json.Null))
