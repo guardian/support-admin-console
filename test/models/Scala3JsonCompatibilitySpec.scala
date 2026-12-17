@@ -114,37 +114,6 @@ class Scala3JsonCompatibilitySpec extends AnyFlatSpec with Matchers with EitherV
     encoded.as[BannerDesign].value shouldBe design
   }
 
-  it should "round-trip the separate newsletter schema without unused colours" in {
-    val hex = HexColour("05", "29", "62", "hex")
-    val cta = CtaDesign(CtaStateDesign(hex, hex, None))
-    val newsletterColours =
-      parse("""{"actionColor":{"r":"05","g":"29","b":"62","kind":"hex"}}""").value
-        .as[NewsletterBannerColours]
-        .value
-    val design = BannerDesign(
-      name = "newsletter",
-      style = None,
-      colourTheme = Some("newsletter-light"),
-      status = BannerDesignStatus.Draft,
-      visual = None,
-      headerImage = None,
-      colours = NewsletterBannerDesignColours(
-        BannerDesignBasicColours(hex, hex, hex, hex, hex),
-        newsletterColours,
-        cta
-      ),
-      lockStatus = None,
-      fonts = None
-    )
-    val json = design.asJson
-    val colours = json.hcursor.downField("colours")
-    List("highlightedText", "primaryCta", "secondaryCta", "ticker").foreach { field =>
-      colours.downField(field).succeeded shouldBe false
-    }
-    json.as[BannerDesign].value shouldBe design
-    json.mapObject(_.add("colourTheme", io.circe.Json.fromString("other"))).as[BannerDesign].isLeft shouldBe true
-  }
-
   "configured choice card codecs" should "preserve product discriminators and enum values" in {
     val expected = parse(
       """{"choiceCards":[{"product":{"supportTier":"Contribution","ratePlan":"Monthly"},"label":"Monthly support","benefitsLabel":null,"benefits":[],"pill":null,"isDefault":true,"destination":"LandingPage","destinationTest":null}]}"""

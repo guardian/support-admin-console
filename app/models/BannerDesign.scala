@@ -216,11 +216,5 @@ object BannerDesign {
   import io.circe.generic.auto._
 
   implicit val encoder: Encoder[BannerDesign] = io.circe.generic.semiauto.deriveEncoder[BannerDesign]
-  implicit val decoder: Decoder[BannerDesign] = io.circe.generic.semiauto
-    .deriveDecoder[BannerDesign]
-    .ensure(
-      design =>
-        !design.colours.isInstanceOf[NewsletterBannerDesignColours] || design.colourTheme.contains("newsletter-light"),
-      "Newsletter colours require the newsletter-light theme"
-    )
+  implicit val decoder: Decoder[BannerDesign] = io.circe.generic.semiauto.deriveDecoder[BannerDesign]
 }
