@@ -3,6 +3,7 @@ package models
 import io.circe.{CursorOp, Json}
 import io.circe.syntax._
 import io.circe.parser.parse
+import models.BannerDesignVisual.Newsletter.NewsletterBannerDesignColours
 import models.promos.ProductCatalog.{BillingPeriod, GuardianWeeklyRatePlans, Pricing, ProductDetails, RatePlan}
 import org.scalatest.EitherValues
 import org.scalatest.flatspec.AnyFlatSpec
@@ -135,7 +136,9 @@ class Scala3JsonCompatibilitySpec extends AnyFlatSpec with Matchers with EitherV
     val standard = newsletter.mapObject(_.remove("newsletterBanner")).deepMerge(standardFields)
     val mixed = newsletter.deepMerge(standardFields)
 
-    newsletter.as[DesignColours].value shouldBe a[NewsletterBannerDesignColours]
+    val newsletterDecoded = newsletter.as[DesignColours].value
+    newsletterDecoded shouldBe a[NewsletterBannerDesignColours]
+    newsletterDecoded.asJson shouldBe newsletter
     val decoded = standard.as[DesignColours].value
     decoded shouldBe a[BannerDesignColours]
     decoded.asJson shouldBe standard
