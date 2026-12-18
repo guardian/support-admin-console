@@ -49,7 +49,7 @@ export const applyNewsletterBannerTheme = (design: BannerDesign): BannerDesign =
   ...design,
   style: undefined,
   colourTheme: newsletterBannerThemeId,
-  visual: { kind: 'Newsletter' },
+  visual: { kind: 'Newsletter', ...defaultNewsletterBannerColours },
   fonts: undefined,
   headerImage: {
     mobileUrl: defaultBannerImage.mobileUrl,
@@ -65,7 +65,6 @@ export const applyNewsletterBannerTheme = (design: BannerDesign): BannerDesign =
       articleCountText: stringToHexColour('000000'),
       logo: stringToHexColour('000000'),
     },
-    newsletterBanner: { ...defaultNewsletterBannerColours },
     closeButton: {
       default: {
         text: stringToHexColour('000000'),

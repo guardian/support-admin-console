@@ -76,7 +76,7 @@ export interface ChoiceCardsDesign {
   pillBackgroundColour?: HexColour;
 }
 
-export interface NewsletterBannerVisual {
+export interface NewsletterBannerVisual extends NewsletterBannerColours {
   kind: 'Newsletter';
 }
 
@@ -90,7 +90,6 @@ export interface Font {
 
 export interface StandardBannerDesignColours {
   basic: BasicColours;
-  newsletterBanner?: NewsletterBannerColours;
   highlightedText: HighlightedTextColours;
   primaryCta: CtaDesign;
   secondaryCta: CtaDesign;
@@ -100,7 +99,6 @@ export interface StandardBannerDesignColours {
 
 export interface NewsletterBannerDesignColours {
   basic: BasicColours;
-  newsletterBanner: NewsletterBannerColours;
   closeButton: CtaDesign;
 }
 
@@ -125,5 +123,4 @@ export type BannerDesign = {
 } & BannerDesignProps;
 
 export const isNewsletterBannerDesign = (design: BannerDesign): boolean =>
-  design.visual?.kind === 'Newsletter' ||
-  (design.visual == null && design.colours.newsletterBanner != null);
+  design.visual?.kind === 'Newsletter';
