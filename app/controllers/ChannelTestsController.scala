@@ -168,36 +168,44 @@ abstract class ChannelTestsController[T <: ChannelTest[T]: Decoder: Encoder](
   def updateTest = authActions.write.async(circe.json[T]) { request =>
     run {
       val test = request.body
-      logger.info(s"${request.user.email} is updating $channel/'${test.name}'")
-      dynamoTests
-        .updateTest(test, channel, request.user.email)
-        .flatMap(_ => dynamoTestsAudit.createAudit(test, request.user.email))
-        .map(_ => Ok("updated"))
-        .catchSome { case DynamoNoLockError(error) =>
-          logger.warn(
-            s"Failed to save $channel/'${test.name}' because user ${request.user.email} does not have it locked: ${error.getMessage}"
-          )
-          ZIO.succeed(Conflict(s"You do not currently have $channel test '${test.name}' open for edit"))
-        }
+      if (test.validationErrors.nonEmpty) {
+        ZIO.succeed(BadRequest(s"Required fields: ${test.validationErrors.mkString(", ")}"))
+      } else {
+        logger.info(s"${request.user.email} is updating $channel/'${test.name}'")
+        dynamoTests
+          .updateTest(test, channel, request.user.email)
+          .flatMap(_ => dynamoTestsAudit.createAudit(test, request.user.email))
+          .map(_ => Ok("updated"))
+          .catchSome { case DynamoNoLockError(error) =>
+            logger.warn(
+              s"Failed to save $channel/'${test.name}' because user ${request.user.email} does not have it locked: ${error.getMessage}"
+            )
+            ZIO.succeed(Conflict(s"You do not currently have $channel test '${test.name}' open for edit"))
+          }
+      }
     }
   }
 
   def createTest = authActions.write.async(circe.json[T]) { request =>
     run {
       val test = request.body
-      logger.info(s"${request.user.email} is creating $channel/'${test.name}'")
-      dynamoTests
-        .createTest(test, channel)
-        .flatMap(newTest => dynamoTestsAudit.createAudit(newTest, request.user.email))
-        .map(_ => Ok("created"))
-        .catchSome { case DynamoDuplicateNameError(error) =>
-          logger.warn(s"Failed to create $channel/'${test.name}' because name already exists: ${error.getMessage}")
-          ZIO.succeed(
-            BadRequest(
-              s"Cannot create $channel test '${test.name}' because it already exists. Please use a different name"
+      if (test.validationErrors.nonEmpty) {
+        ZIO.succeed(BadRequest(s"Required fields: ${test.validationErrors.mkString(", ")}"))
+      } else {
+        logger.info(s"${request.user.email} is creating $channel/'${test.name}'")
+        dynamoTests
+          .createTest(test, channel)
+          .flatMap(newTest => dynamoTestsAudit.createAudit(newTest, request.user.email))
+          .map(_ => Ok("created"))
+          .catchSome { case DynamoDuplicateNameError(error) =>
+            logger.warn(s"Failed to create $channel/'${test.name}' because name already exists: ${error.getMessage}")
+            ZIO.succeed(
+              BadRequest(
+                s"Cannot create $channel test '${test.name}' because it already exists. Please use a different name"
+              )
             )
-          )
-        }
+          }
+      }
     }
   }
 

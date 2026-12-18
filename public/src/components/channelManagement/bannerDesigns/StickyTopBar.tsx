@@ -17,7 +17,7 @@ import { grey } from '@mui/material/colors';
 import { styled } from '@mui/material/styles';
 import React from 'react';
 import useOpenable from '../../../hooks/useOpenable';
-import { BannerDesign, Status } from '../../../models/bannerDesign';
+import { BannerDesign, isNewsletterBannerDesign, Status } from '../../../models/bannerDesign';
 import LiveSwitch from '../../shared/liveSwitch';
 import { LockStatus } from '../helpers/shared';
 import { BannerDesignPreview } from './BannerDesignPreview';
@@ -213,7 +213,7 @@ const StickyTopBar: React.FC<Props> = ({
               </Button>
             </>
           )}
-          <BannerDesignPreview design={design} />
+          {!isNewsletterBannerDesign(design) && <BannerDesignPreview design={design} />}
         </LockContainer>
       </ButtonsContainer>
     </Container>

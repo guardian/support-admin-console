@@ -38,6 +38,23 @@ export interface TickerDesign {
   goalColour: HexColour; //new
 }
 
+export interface NewsletterBannerColours {
+  divider?: HexColour;
+  actionColor?: HexColour;
+  frequencyIconColor?: HexColour;
+  emailInputTextColor?: HexColour;
+  emailInputBackgroundColor?: HexColour;
+  emailInputBorderColor?: HexColour;
+  signupButtonBackgroundColor?: HexColour;
+  signupButtonTextColor?: HexColour;
+  errorColor?: HexColour;
+  privacyTextColor?: HexColour;
+  borderColor?: HexColour;
+  toggleActiveColor?: HexColour;
+  successIconColor?: HexColour;
+  browseButtonColor?: HexColour;
+}
+
 export type BannerDesignHeaderImage = ResponsiveImage;
 
 export interface BannerDesignImage extends BannerDesignHeaderImage {
@@ -58,12 +75,31 @@ export interface ChoiceCardsDesign {
   pillTextColour?: HexColour;
   pillBackgroundColour?: HexColour;
 }
-export type BannerDesignVisual = BannerDesignImage | ChoiceCardsDesign;
+
+export interface NewsletterBannerVisual extends NewsletterBannerColours {
+  kind: 'Newsletter';
+}
+
+export type BannerDesignVisual = BannerDesignImage | ChoiceCardsDesign | NewsletterBannerVisual;
 
 export type FontSize = 'small' | 'medium' | 'large';
 
 export interface Font {
   size?: FontSize;
+}
+
+export interface StandardBannerDesignColours {
+  basic: BasicColours;
+  highlightedText: HighlightedTextColours;
+  primaryCta: CtaDesign;
+  secondaryCta: CtaDesign;
+  closeButton: CtaDesign;
+  ticker: TickerDesign;
+}
+
+export interface NewsletterBannerDesignColours {
+  basic: BasicColours;
+  closeButton: CtaDesign;
 }
 
 export type BannerDesignProps = {
@@ -74,14 +110,7 @@ export type BannerDesignProps = {
   fonts?: {
     heading?: Font;
   };
-  colours: {
-    basic: BasicColours;
-    highlightedText: HighlightedTextColours;
-    primaryCta: CtaDesign;
-    secondaryCta: CtaDesign;
-    closeButton: CtaDesign;
-    ticker: TickerDesign;
-  };
+  colours: StandardBannerDesignColours | NewsletterBannerDesignColours;
 };
 
 export type Status = 'Live' | 'Draft';
@@ -92,3 +121,6 @@ export type BannerDesign = {
   isNew?: boolean;
   lockStatus?: LockStatus;
 } & BannerDesignProps;
+
+export const isNewsletterBannerDesign = (design: BannerDesign): boolean =>
+  design.visual?.kind === 'Newsletter';

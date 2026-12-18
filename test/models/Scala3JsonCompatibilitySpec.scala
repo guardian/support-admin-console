@@ -1,7 +1,9 @@
 package models
 
+import io.circe.{CursorOp, Json}
 import io.circe.syntax._
 import io.circe.parser.parse
+import models.BannerDesignVisual.Newsletter.NewsletterBannerDesignColours
 import models.promos.ProductCatalog.{BillingPeriod, GuardianWeeklyRatePlans, Pricing, ProductDetails, RatePlan}
 import org.scalatest.EitherValues
 import org.scalatest.flatspec.AnyFlatSpec
@@ -41,6 +43,18 @@ class Scala3JsonCompatibilitySpec extends AnyFlatSpec with Matchers with EitherV
     }
   }
 
+  "newsletter visual codecs" should "preserve flat newsletter colours and the kind discriminator" in {
+    val colour = """{"r":"05","g":"29","b":"62","kind":"hex"}"""
+    val expected = parse(s"""{"kind":"Newsletter","divider":$colour,"actionColor":$colour}""").value
+
+    val visual = expected.as[BannerDesignVisual].value
+
+    visual shouldBe a[BannerDesignVisual.Newsletter]
+    visual.asJson.deepDropNullValues shouldBe expected
+    parse("""{"kind":"Newsletter"}""").value.as[BannerDesignVisual].isRight shouldBe true
+    parse("""{"kind":"Newsletter","divider":"invalid"}""").value.as[BannerDesignVisual].isLeft shouldBe true
+  }
+
   "banner design codecs" should "round-trip nested colours and enum values" in {
     val colour = HexColour("1", "2", "3", "rgb")
     val cta = CtaDesign(CtaStateDesign(colour, colour, None))
@@ -68,6 +82,81 @@ class Scala3JsonCompatibilitySpec extends AnyFlatSpec with Matchers with EitherV
 
     encoded.as[BannerDesign].value shouldBe design
     encoded.hcursor.get[String]("status").value shouldBe "Live"
+    encoded.hcursor.downField("colours").downField("newsletterBanner").succeeded shouldBe false
+  }
+
+  it should "preserve newsletter visual colours separately from shared design colours" in {
+    val colour = """{"r":"05","g":"29","b":"62","kind":"hex"}"""
+    val json = parse(s"""{"kind":"Newsletter","actionColor":$colour,"divider":$colour}""").value
+    val newsletterVisual = json.as[BannerDesignVisual].value
+
+    val hex = HexColour("05", "29", "62", "hex")
+    val cta = CtaDesign(CtaStateDesign(hex, hex, None))
+    val design = BannerDesign(
+      name = "newsletter",
+      style = None,
+      colourTheme = Some("newsletter-stakes"),
+      status = BannerDesignStatus.Draft,
+      visual = Some(newsletterVisual),
+      headerImage = None,
+      colours = NewsletterBannerDesignColours(
+        BannerDesignBasicColours(hex, hex, hex, hex, hex),
+        cta
+      ),
+      lockStatus = None,
+      fonts = None
+    )
+    val encoded = design.asJson
+    encoded.hcursor.downField("visual").focus.map(_.deepDropNullValues) shouldBe Some(json)
+    encoded.hcursor.downField("visual").downField("colours").succeeded shouldBe false
+    encoded.hcursor.downField("colours").downField("newsletterBanner").succeeded shouldBe false
+    encoded.as[BannerDesign].value shouldBe design
+
+    val withoutVisual = encoded.mapObject(_.add("visual", Json.Null))
+    withoutVisual.as[BannerDesign].value.colours shouldBe design.colours
+    List(
+      """{"kind":"ChoiceCards"}""",
+      """{"kind":"Image","mobileUrl":"mobile","tabletUrl":"tablet","desktopUrl":"desktop","altText":"alt"}"""
+    ).foreach { visual =>
+      val visualJson = parse(visual).value
+      val decoded = encoded.mapObject(_.add("visual", visualJson)).as[BannerDesign].value
+      decoded.visual shouldBe Some(visualJson.as[BannerDesignVisual].value)
+      decoded.colours shouldBe design.colours
+    }
+  }
+
+  it should "use the standard schema when standard colour fields are present" in {
+    val colour = """{"r":"05","g":"29","b":"62","kind":"hex"}"""
+    val basic =
+      s"""{"background":$colour,"bodyText":$colour,"headerText":$colour,"articleCountText":$colour,"logo":$colour}"""
+    val cta = s"""{"default":{"text":$colour,"background":$colour,"border":null}}"""
+    val newsletter = parse(s"""{"basic":$basic,"closeButton":$cta}""").value
+    val standardFields = parse(
+      s"""{"highlightedText":{"text":$colour,"highlight":$colour},"primaryCta":$cta,"secondaryCta":$cta,"ticker":{"filledProgress":$colour,"progressBarBackground":$colour,"headlineColour":$colour,"totalColour":$colour,"goalColour":$colour}}"""
+    ).value
+    val standard = newsletter.deepMerge(standardFields)
+    val mixed = standard.mapObject(_.add("newsletterBanner", Json.obj()))
+
+    val newsletterDecoded = newsletter.as[DesignColours].value
+    newsletterDecoded shouldBe a[NewsletterBannerDesignColours]
+    newsletterDecoded.asJson shouldBe newsletter
+    val decoded = standard.as[DesignColours].value
+    decoded shouldBe a[BannerDesignColours]
+    decoded.asJson shouldBe standard
+    mixed.as[DesignColours].value.asJson shouldBe standard
+    mixed.as[BannerDesignColours].value.asJson shouldBe standard
+    standard.mapObject(_.add("newsletterBanner", Json.Null)).as[BannerDesignColours].value.asJson shouldBe standard
+
+    val malformedTicker = mixed.mapObject(_.add("ticker", Json.Null))
+    malformedTicker.as[DesignColours].swap.value.history should contain(CursorOp.DownField("ticker"))
+
+    List("highlightedText", "primaryCta", "secondaryCta", "ticker").foreach { field =>
+      val malformed = standard.mapObject(_.add(field, Json.Null))
+      malformed.as[DesignColours].isLeft shouldBe true
+
+      val incomplete = newsletter.mapObject(_.add(field, Json.Null))
+      incomplete.as[DesignColours].isLeft shouldBe true
+    }
   }
 
   "configured choice card codecs" should "preserve product discriminators and enum values" in {

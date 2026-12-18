@@ -45,6 +45,18 @@ object BannerVariant {
 
 case class BannerTestDeploySchedule(daysBetween: Int) derives Codec.AsObject
 
+case class NewsletterBannerImage(
+    desktop: String,
+    mobile: String,
+    tablet: Option[String]
+) derives Codec.AsObject
+
+case class NewsletterBannerData(
+    identityName: String,
+    image: Option[NewsletterBannerImage],
+    altText: Option[String]
+) derives Codec.AsObject
+
 case class BannerTest(
     name: String,
     channel: Option[Channel],
@@ -69,13 +81,27 @@ case class BannerTest(
     mParticleAudience: Option[Int] = None,
     mParticleExcludeAudience: Option[Int] = None,
     scheduler: Option[Scheduler] = None,
-    mParticleTemplates: Option[List[String]]
+    mParticleTemplates: Option[List[String]],
+    isNewsletterBanner: Option[Boolean] = None,
+    newsletterBannerData: Option[NewsletterBannerData] = None
 ) extends ChannelTest[BannerTest] derives ConfiguredCodec {
 
   override def withChannel(channel: Channel): BannerTest =
     this.copy(channel = Some(channel))
   override def withPriority(priority: Int): BannerTest =
     this.copy(priority = Some(priority))
+
+  override def validationErrors: List[String] = {
+    if (!isNewsletterBanner.contains(true)) Nil
+    else {
+      val image = newsletterBannerData.flatMap(_.image)
+      List(
+        Option.when(!newsletterBannerData.exists(_.identityName.trim.nonEmpty))("newsletterBannerData.identityName"),
+        Option.when(!image.exists(_.desktop.trim.nonEmpty))("newsletterBannerData.image.desktop"),
+        Option.when(!image.exists(_.mobile.trim.nonEmpty))("newsletterBannerData.image.mobile")
+      ).flatten
+    }
+  }
 }
 
 object BannerTest {
