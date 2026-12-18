@@ -193,7 +193,7 @@ const Close = styled('div')({
 const cssColour = (colour: HexColour): string => `#${hexColourToString(colour)}`;
 
 const NewsletterBannerPreview: React.FC<{ design: BannerDesign }> = ({ design }) => {
-  const newsletter = design.colours.newsletterBanner;
+  const newsletter = design.visual?.kind === 'Newsletter' ? design.visual : undefined;
   const image = design.headerImage ?? defaultBannerImage;
   const basic = design.colours.basic;
   const close = design.colours.closeButton.default;

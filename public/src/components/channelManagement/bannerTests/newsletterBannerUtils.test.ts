@@ -2,6 +2,7 @@ import { isNewsletterBannerDesign } from '../../../models/bannerDesign';
 import {
   applyNewsletterBannerTheme,
   createDefaultBannerDesign,
+  defaultNewsletterBannerColours,
 } from '../bannerDesigns/utils/defaults';
 import { getNewsletters, newsletterBannerValidation } from './newsletterBannerUtils';
 
@@ -14,25 +15,21 @@ const completeData = {
 };
 
 describe('newsletter banner design detection', () => {
-  it('uses the visual kind for new designs', () => {
+  it('stores newsletter-specific colours on the visual', () => {
     const standard = createDefaultBannerDesign('standard');
     const newsletter = applyNewsletterBannerTheme(createDefaultBannerDesign('newsletter'));
 
     expect(isNewsletterBannerDesign(standard)).toBe(false);
-    expect(newsletter.visual).toEqual({ kind: 'Newsletter' });
+    expect(newsletter.visual).toEqual({ kind: 'Newsletter', ...defaultNewsletterBannerColours });
+    expect(newsletter.colours).not.toHaveProperty('newsletterBanner');
     expect(isNewsletterBannerDesign(newsletter)).toBe(true);
-    expect(
-      isNewsletterBannerDesign({
-        ...standard,
-        colours: { ...standard.colours, newsletterBanner: {} },
-      }),
-    ).toBe(false);
+    expect(isNewsletterBannerDesign({ ...standard, visual: undefined })).toBe(false);
   });
 
-  it('recognises legacy newsletter designs without a visual', () => {
+  it('does not classify a design without a newsletter visual as a newsletter', () => {
     const newsletter = applyNewsletterBannerTheme(createDefaultBannerDesign('newsletter'));
 
-    expect(isNewsletterBannerDesign({ ...newsletter, visual: undefined })).toBe(true);
+    expect(isNewsletterBannerDesign({ ...newsletter, visual: undefined })).toBe(false);
   });
 });
 
