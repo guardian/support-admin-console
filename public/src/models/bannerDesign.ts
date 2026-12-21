@@ -88,15 +88,6 @@ export interface Font {
   size?: FontSize;
 }
 
-export interface StandardBannerDesignColours {
-  basic: BasicColours;
-  highlightedText: HighlightedTextColours;
-  primaryCta: CtaDesign;
-  secondaryCta: CtaDesign;
-  closeButton: CtaDesign;
-  ticker: TickerDesign;
-}
-
 export type BannerDesignProps = {
   style?: string;
   colourTheme?: string;
@@ -105,7 +96,14 @@ export type BannerDesignProps = {
   fonts?: {
     heading?: Font;
   };
-  colours: StandardBannerDesignColours;
+  colours: {
+    basic: BasicColours;
+    highlightedText: HighlightedTextColours;
+    primaryCta: CtaDesign;
+    secondaryCta: CtaDesign;
+    closeButton: CtaDesign;
+    ticker: TickerDesign;
+  };
 };
 
 export type Status = 'Live' | 'Draft';
