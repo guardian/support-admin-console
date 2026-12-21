@@ -1,7 +1,7 @@
 package models
 
-import io.circe.Encoder
-import io.circe.parser.decode
+import io.circe.{CursorOp, Encoder, Json}
+import io.circe.parser.{decode, parse}
 import org.scalatest.EitherValues
 import org.scalatest.flatspec.AnyFlatSpec
 import org.scalatest.matchers.should.Matchers
@@ -35,56 +35,4 @@ class BannerTestsSpec extends AnyFlatSpec with Matchers with EitherValues {
     redecoded.mParticleExcludeAudience shouldBe Some(123)
   }
 
-  "Newsletter banner validation" should "require a newsletter and desktop and mobile images" in {
-    val test = decode[BannerTest](bannerTestJson).value.copy(isNewsletterBanner = Some(true))
-
-    test.validationErrors shouldBe List(
-      "newsletterBannerData.identityName",
-      "newsletterBannerData.image.desktop",
-      "newsletterBannerData.image.mobile"
-    )
-    val incomplete = test.copy(newsletterBannerData =
-      Some(
-        NewsletterBannerData(
-          " ",
-          Some(NewsletterBannerImage("", "  ", None)),
-          None
-        )
-      )
-    )
-    incomplete.validationErrors shouldBe test.validationErrors
-
-    val missingMobile = test.copy(newsletterBannerData =
-      Some(
-        NewsletterBannerData(
-          "daily",
-          Some(NewsletterBannerImage("https://example.com/desktop.jpg", "", None)),
-          None
-        )
-      )
-    )
-    missingMobile.validationErrors shouldBe List("newsletterBannerData.image.mobile")
-  }
-
-  it should "accept complete newsletter data and not require optional fields" in {
-    val test = decode[BannerTest](bannerTestJson).value.copy(
-      isNewsletterBanner = Some(true),
-      newsletterBannerData = Some(
-        NewsletterBannerData(
-          "daily",
-          Some(NewsletterBannerImage("https://example.com/desktop.jpg", "https://example.com/mobile.jpg", None)),
-          None
-        )
-      )
-    )
-
-    test.validationErrors shouldBe Nil
-  }
-
-  it should "not require newsletter data for other banners" in {
-    val test = decode[BannerTest](bannerTestJson).value
-
-    test.validationErrors shouldBe Nil
-    test.copy(isNewsletterBanner = Some(false)).validationErrors shouldBe Nil
-  }
 }

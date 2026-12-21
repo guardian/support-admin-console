@@ -38,7 +38,6 @@ trait ChannelTest[T] {
 
   def withChannel(channel: Channel): T
   def withPriority(priority: Int): T
-  def validationErrors: List[String] = Nil
 }
 
 object ChannelTest {
