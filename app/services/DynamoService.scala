@@ -26,11 +26,10 @@ import zio.ZIO.attemptBlocking
 abstract class DynamoService(stage: String, client: DynamoDbClient) extends StrictLogging {
   protected val tableName: String
 
-  private def describeQuery(query: QueryRequest): String = {
-    val names = query.expressionAttributeNames().asScala
-    val values = query.expressionAttributeValues().asScala.view.mapValues(_.toString)
-    (names ++ values).foldLeft(query.keyConditionExpression()) { case (expr, (k, v)) => expr.replace(k, v) }
-  }
+  private def describeQuery(query: QueryRequest): String =
+    query.expressionAttributeValues().asScala.foldLeft(query.keyConditionExpression()) { case (expr, (k, v)) =>
+      expr.replace(k, v.toString)
+    }
 
   // Attempts to retrieve an item. Fails if the item does not exist.
   protected def get(query: QueryRequest): ZIO[Any, DynamoError, java.util.Map[String, AttributeValue]] =
