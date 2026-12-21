@@ -1,5 +1,6 @@
 package models
 
+import io.circe.Json
 import io.circe.syntax._
 import io.circe.parser.parse
 import models.promos.ProductCatalog.{BillingPeriod, GuardianWeeklyRatePlans, Pricing, ProductDetails, RatePlan}
@@ -41,6 +42,18 @@ class Scala3JsonCompatibilitySpec extends AnyFlatSpec with Matchers with EitherV
     }
   }
 
+  "newsletter visual codecs" should "preserve flat newsletter colours and the kind discriminator" in {
+    val colour = """{"r":"05","g":"29","b":"62","kind":"hex"}"""
+    val expected = parse(s"""{"kind":"Newsletter","divider":$colour,"actionColor":$colour}""").value
+
+    val visual = expected.as[BannerDesignVisual].value
+
+    visual shouldBe a[BannerDesignVisual.Newsletter]
+    visual.asJson.deepDropNullValues shouldBe expected
+    parse("""{"kind":"Newsletter"}""").value.as[BannerDesignVisual].isRight shouldBe true
+    parse("""{"kind":"Newsletter","divider":"invalid"}""").value.as[BannerDesignVisual].isLeft shouldBe true
+  }
+
   "banner design codecs" should "round-trip nested colours and enum values" in {
     val colour = HexColour("1", "2", "3", "rgb")
     val cta = CtaDesign(CtaStateDesign(colour, colour, None))
@@ -68,6 +81,53 @@ class Scala3JsonCompatibilitySpec extends AnyFlatSpec with Matchers with EitherV
 
     encoded.as[BannerDesign].value shouldBe design
     encoded.hcursor.get[String]("status").value shouldBe "Live"
+    encoded.hcursor.downField("colours").downField("newsletterBanner").succeeded shouldBe false
+  }
+
+  it should "preserve newsletter visual colours separately from shared design colours" in {
+    val colour = """{"r":"05","g":"29","b":"62","kind":"hex"}"""
+    val json = parse(s"""{"kind":"Newsletter","actionColor":$colour,"divider":$colour}""").value
+    val newsletterVisual = json.as[BannerDesignVisual].value
+
+    val hex = HexColour("05", "29", "62", "hex")
+    val cta = CtaDesign(CtaStateDesign(hex, hex, None))
+    val design = BannerDesign(
+      name = "newsletter",
+      style = None,
+      colourTheme = Some("newsletter-stakes"),
+      status = BannerDesignStatus.Draft,
+      visual = Some(newsletterVisual),
+      headerImage = None,
+      colours = BannerDesignColours(
+        BannerDesignBasicColours(hex, hex, hex, hex, hex),
+        BannerDesignHighlightedTextColours(hex, hex),
+        cta,
+        cta,
+        cta,
+        TickerDesign(hex, hex, Some(hex), Some(hex), Some(hex))
+      ),
+      lockStatus = None,
+      fonts = None
+    )
+    val encoded = design.asJson
+    encoded.hcursor.downField("visual").focus.map(_.deepDropNullValues) shouldBe Some(json)
+    encoded.hcursor.downField("visual").downField("colours").succeeded shouldBe false
+    encoded.hcursor.downField("colours").downField("basic").succeeded shouldBe true
+    encoded.hcursor.downField("colours").downField("highlightedText").succeeded shouldBe true
+    encoded.hcursor.downField("colours").downField("ticker").succeeded shouldBe true
+    encoded.as[BannerDesign].value shouldBe design
+
+    val withoutVisual = encoded.mapObject(_.add("visual", Json.Null))
+    withoutVisual.as[BannerDesign].value.colours shouldBe design.colours
+    List(
+      """{"kind":"ChoiceCards"}""",
+      """{"kind":"Image","mobileUrl":"mobile","tabletUrl":"tablet","desktopUrl":"desktop","altText":"alt"}"""
+    ).foreach { visual =>
+      val visualJson = parse(visual).value
+      val decoded = encoded.mapObject(_.add("visual", visualJson)).as[BannerDesign].value
+      decoded.visual shouldBe Some(visualJson.as[BannerDesignVisual].value)
+      decoded.colours shouldBe design.colours
+    }
   }
 
   "configured choice card codecs" should "preserve product discriminators and enum values" in {

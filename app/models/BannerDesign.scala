@@ -56,6 +56,24 @@ object BannerDesignVisual {
       buttonSelectOpacity: Option[Double] = None
   ) extends BannerDesignVisual
 
+  case class Newsletter(
+      kind: String = "Newsletter",
+      divider: Option[HexColour],
+      actionColor: Option[HexColour],
+      frequencyIconColor: Option[HexColour],
+      emailInputTextColor: Option[HexColour],
+      emailInputBackgroundColor: Option[HexColour],
+      emailInputBorderColor: Option[HexColour],
+      signupButtonBackgroundColor: Option[HexColour],
+      signupButtonTextColor: Option[HexColour],
+      errorColor: Option[HexColour],
+      privacyTextColor: Option[HexColour],
+      borderColor: Option[HexColour],
+      toggleActiveColor: Option[HexColour],
+      successIconColor: Option[HexColour],
+      browseButtonColor: Option[HexColour]
+  ) extends BannerDesignVisual
+
   given Configuration = Configuration.default.withDiscriminator("kind")
 }
 

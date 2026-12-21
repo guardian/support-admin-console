@@ -1,7 +1,7 @@
 package models
 
-import io.circe.Encoder
-import io.circe.parser.decode
+import io.circe.{CursorOp, Encoder, Json}
+import io.circe.parser.{decode, parse}
 import org.scalatest.EitherValues
 import org.scalatest.flatspec.AnyFlatSpec
 import org.scalatest.matchers.should.Matchers
@@ -34,4 +34,5 @@ class BannerTestsSpec extends AnyFlatSpec with Matchers with EitherValues {
 
     redecoded.mParticleExcludeAudience shouldBe Some(123)
   }
+
 }

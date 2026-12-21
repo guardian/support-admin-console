@@ -45,6 +45,18 @@ object BannerVariant {
 
 case class BannerTestDeploySchedule(daysBetween: Int) derives Codec.AsObject
 
+case class NewsletterBannerImage(
+    desktop: String,
+    mobile: String,
+    tablet: Option[String]
+) derives Codec.AsObject
+
+case class NewsletterBannerData(
+    identityName: String,
+    image: NewsletterBannerImage,
+    altText: Option[String]
+) derives Codec.AsObject
+
 case class BannerTest(
     name: String,
     channel: Option[Channel],
@@ -69,7 +81,8 @@ case class BannerTest(
     mParticleAudience: Option[Int] = None,
     mParticleExcludeAudience: Option[Int] = None,
     scheduler: Option[Scheduler] = None,
-    mParticleTemplates: Option[List[String]]
+    mParticleTemplates: Option[List[String]],
+    newsletterBannerData: Option[NewsletterBannerData] = None
 ) extends ChannelTest[BannerTest] derives ConfiguredCodec {
 
   override def withChannel(channel: Channel): BannerTest =
