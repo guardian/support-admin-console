@@ -11,6 +11,7 @@ import {
   FrontendSettingsType,
   saveFrontendSettings,
 } from '../../utils/requests';
+import { getStage } from '../../utils/stage';
 
 const Container = styled('div')({
   margin: '30px',
@@ -34,12 +35,13 @@ type SwitchName =
   | 'enableMParticle'
   | 'enableAuxia'
   | 'enableAuxiaForBanners'
+  | 'enableAuxiaForEpics'
   | 'enableGandalfSignInGate';
 
 type ChannelSwitches = Record<SwitchName, boolean> & {
   auxiaBannerRolloutPercentage: number;
+  auxiaEpicRolloutPercentage: number;
 };
-
 interface ChannelSwitchProps {
   name: SwitchName;
   label: string;
@@ -80,6 +82,8 @@ const ChannelSwitches: React.FC<InnerProps<ChannelSwitches>> = ({
       [name]: enabled,
     });
   };
+
+  const hideFromProd = getStage() == 'CODE';
 
   return (
     <Container>
@@ -180,13 +184,41 @@ const ChannelSwitches: React.FC<InnerProps<ChannelSwitches>> = ({
           }}
         />
       </div>
+      {hideFromProd && (
+        <>
+          <ChannelSwitch
+            name="enableAuxiaForEpics"
+            label="Enable Auxia for epics"
+            enabled={switches.enableAuxiaForEpics}
+            setSwitch={onSwitchChange}
+          />
+          <div>
+            <Typography id="auxia-epic-rollout-label" variant="body2">
+              growth-auxia-epic consented Variant rollout: {switches.auxiaEpicRolloutPercentage}%
+            </Typography>
+            <Slider
+              aria-labelledby="auxia-epic-rollout-label"
+              min={0}
+              max={100}
+              step={1}
+              value={switches.auxiaEpicRolloutPercentage}
+              valueLabelDisplay="auto"
+              onChange={(_, value): void => {
+                update({
+                  ...switches,
+                  auxiaEpicRolloutPercentage: value as number,
+                });
+              }}
+            />
+          </div>
+        </>
+      )}
       <ChannelSwitch
         name="enableGandalfSignInGate"
         label="Enable Gandalf sign-in gate (New Zealand)"
         enabled={switches.enableGandalfSignInGate}
         setSwitch={onSwitchChange}
       />
-
       <Button
         onClick={sendToS3}
         color="primary"
