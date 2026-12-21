@@ -17,7 +17,7 @@ import { HeaderImageEditor } from './HeaderImageEditor';
 import { HeadlineSizeEditor } from './HeadlineSizeEditor';
 import NewsletterBannerPreview from './NewsletterBannerPreview';
 import PaletteSelector, { SelectedPalette } from './PaletteSelector';
-import type { ThemeColours } from './utils/colourThemes';
+import { colourThemes, type ThemeColours } from './utils/colourThemes';
 import { applyNewsletterBannerTheme, createDefaultBannerDesign } from './utils/defaults';
 
 type Props = {
@@ -90,14 +90,32 @@ const BannerDesignForm: React.FC<Props> = ({
   onChange,
 }: Props) => {
   const isNewsletter = isNewsletterBannerDesign(design);
+  const visualKind = design.visual?.kind === 'ChoiceCards' ? 'ChoiceCards' : 'Image';
 
   React.useEffect(() => {
     if (isNewsletter) {
       setValidationStatus('visual.image', true);
       setValidationStatus('BannerHeaderImage', true);
       setValidationStatus('colourTheme', true);
+    } else if (
+      colourThemes.styles.some(
+        (style) =>
+          style.id === design.style &&
+          style.themes.some(
+            (theme) => theme.id === design.colourTheme && theme.kind === visualKind,
+          ),
+      )
+    ) {
+      setValidationStatus('colourTheme', true);
     }
-  }, [isNewsletter, setValidationStatus]);
+  }, [
+    design.name,
+    design.style,
+    design.colourTheme,
+    isNewsletter,
+    visualKind,
+    setValidationStatus,
+  ]);
 
   const onValidationChange = (fieldName: string, isValid: boolean): void => {
     setValidationStatus(fieldName, isValid);
@@ -255,7 +273,7 @@ const BannerDesignForm: React.FC<Props> = ({
                 onChange={applySelectedPalette}
                 initialStyleId={design.style}
                 initialThemeId={design.colourTheme}
-                visualKind={design.visual?.kind === 'ChoiceCards' ? 'ChoiceCards' : 'Image'}
+                visualKind={visualKind}
                 isDisabled={isDisabled}
               />
             )}
