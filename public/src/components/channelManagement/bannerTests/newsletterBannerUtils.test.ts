@@ -22,6 +22,12 @@ describe('newsletter banner design detection', () => {
     expect(isNewsletterBannerDesign(standard)).toBe(false);
     expect(newsletter.visual).toEqual({ kind: 'Newsletter', ...defaultNewsletterBannerColours });
     expect(newsletter.colours).not.toHaveProperty('newsletterBanner');
+    expect(newsletter.colours).toMatchObject({
+      highlightedText: standard.colours.highlightedText,
+      primaryCta: standard.colours.primaryCta,
+      secondaryCta: standard.colours.secondaryCta,
+      ticker: standard.colours.ticker,
+    });
     expect(isNewsletterBannerDesign(newsletter)).toBe(true);
     expect(isNewsletterBannerDesign({ ...standard, visual: undefined })).toBe(false);
   });
@@ -36,14 +42,6 @@ describe('newsletter banner design detection', () => {
 describe('newsletter banner validation', () => {
   it('does not require newsletter data when the mode is off', () => {
     expect(Object.values(newsletterBannerValidation({})).every(Boolean)).toBe(true);
-    expect(
-      Object.values(
-        newsletterBannerValidation({
-          isNewsletterBanner: false,
-          newsletterBannerData: { identityName: ' ' },
-        }),
-      ).every(Boolean),
-    ).toBe(true);
   });
 
   describe('newsletter API response', () => {
@@ -72,15 +70,8 @@ describe('newsletter banner validation', () => {
   });
 
   it('requires a newsletter and desktop and mobile images when the mode is on', () => {
-    expect(newsletterBannerValidation({ isNewsletterBanner: true })).toEqual({
-      newsletter: false,
-      desktop: false,
-      mobile: false,
-      tablet: true,
-    });
     expect(
       newsletterBannerValidation({
-        isNewsletterBanner: true,
         newsletterBannerData: {
           identityName: '  ',
           image: { desktop: ' ', mobile: '' },
@@ -93,14 +84,12 @@ describe('newsletter banner validation', () => {
     expect(
       Object.values(
         newsletterBannerValidation({
-          isNewsletterBanner: true,
           newsletterBannerData: completeData,
         }),
       ).every(Boolean),
     ).toBe(true);
     expect(
       newsletterBannerValidation({
-        isNewsletterBanner: true,
         newsletterBannerData: {
           ...completeData,
           image: { desktop: 'http://example.com/a', mobile: 'invalid', tablet: 'invalid' },

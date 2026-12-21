@@ -89,7 +89,7 @@ const BannerTestEditor: React.FC<ValidatedTestEditorProps<BannerTest>> = ({
 
   const compatibleDesignNames = new Set(
     designs
-      ?.filter((design) => isNewsletterBannerDesign(design) === !!test.isNewsletterBanner)
+      ?.filter((design) => isNewsletterBannerDesign(design) === !!test.newsletterBannerData)
       .map((design) => design.name),
   );
   const invalidDesignVariants = test.variants.filter(
@@ -175,7 +175,7 @@ const BannerTestEditor: React.FC<ValidatedTestEditorProps<BannerTest>> = ({
       const updatedVariantList = update(current.variants);
       return {
         ...current,
-        variants: current.isNewsletterBanner
+        variants: current.newsletterBannerData
           ? updatedVariantList.map(asNewsletterVariant)
           : updatedVariantList,
       };
@@ -238,7 +238,7 @@ const BannerTestEditor: React.FC<ValidatedTestEditorProps<BannerTest>> = ({
 
   const onNewsletterBannerModeChange = (isNewsletterBanner: boolean): void => {
     updateTest((current) => {
-      if (isNewsletterBanner && !current.isNewsletterBanner) {
+      if (isNewsletterBanner && !current.newsletterBannerData) {
         standardStepSettingsRef.current = new Map(
           current.variants.map((variant) => [
             variant.name,
@@ -262,7 +262,6 @@ const BannerTestEditor: React.FC<ValidatedTestEditorProps<BannerTest>> = ({
 
       return {
         ...current,
-        isNewsletterBanner,
         variants,
         newsletterBannerData: isNewsletterBanner
           ? (current.newsletterBannerData ??
@@ -276,15 +275,9 @@ const BannerTestEditor: React.FC<ValidatedTestEditorProps<BannerTest>> = ({
     });
   };
 
-  const onNewsletterBannerDataChange = (data: {
-    identityName: string;
-    image?: {
-      desktop: string;
-      mobile: string;
-      tablet?: string;
-    };
-    altText?: string;
-  }): void => {
+  const onNewsletterBannerDataChange = (
+    data: NonNullable<BannerTest['newsletterBannerData']>,
+  ): void => {
     newsletterBannerDataRef.current = data;
     updateTest((current) => ({
       ...current,
@@ -371,7 +364,7 @@ const BannerTestEditor: React.FC<ValidatedTestEditorProps<BannerTest>> = ({
       editMode={userHasTestLocked}
       designs={designs ?? []}
       onValidationChange={getValidationCallback(variant.name)}
-      isNewsletterBanner={test.isNewsletterBanner}
+      isNewsletterBanner={!!test.newsletterBannerData}
     />
   );
 
@@ -409,7 +402,7 @@ const BannerTestEditor: React.FC<ValidatedTestEditorProps<BannerTest>> = ({
       <FormControlLabel
         control={
           <Switch
-            checked={test.isNewsletterBanner ?? false}
+            checked={!!test.newsletterBannerData}
             onChange={(event) => onNewsletterBannerModeChange(event.target.checked)}
             disabled={!userHasTestLocked}
           />
@@ -445,7 +438,7 @@ const BannerTestEditor: React.FC<ValidatedTestEditorProps<BannerTest>> = ({
         </div>
       </SectionContainer>
 
-      {test.isNewsletterBanner && (
+      {test.newsletterBannerData && (
         <SectionContainer>
           <SectionHeader variant={'h3'}>Newsletter Banner Images & Settings</SectionHeader>
           <NewsletterBannerDataEditor

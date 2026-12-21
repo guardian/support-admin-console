@@ -97,11 +97,6 @@ export interface StandardBannerDesignColours {
   ticker: TickerDesign;
 }
 
-export interface NewsletterBannerDesignColours {
-  basic: BasicColours;
-  closeButton: CtaDesign;
-}
-
 export type BannerDesignProps = {
   style?: string;
   colourTheme?: string;
@@ -110,7 +105,7 @@ export type BannerDesignProps = {
   fonts?: {
     heading?: Font;
   };
-  colours: StandardBannerDesignColours | NewsletterBannerDesignColours;
+  colours: StandardBannerDesignColours;
 };
 
 export type Status = 'Live' | 'Draft';

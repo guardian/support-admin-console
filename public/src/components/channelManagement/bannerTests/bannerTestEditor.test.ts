@@ -121,6 +121,25 @@ describe('newsletter banner step mode', () => {
     });
   });
 
+  it('uses newsletter data presence to enable and disable newsletter mode', () => {
+    const getUpdatedTest = renderEditor(makeBannerTest());
+    const setNewsletterMode = (checked: boolean) =>
+      mockNewsletterSwitchOnChange?.({
+        target: { checked },
+      } as React.ChangeEvent<HTMLInputElement>);
+
+    setNewsletterMode(true);
+    expect(getUpdatedTest().newsletterBannerData).toEqual({
+      identityName: '',
+      image: { desktop: '', mobile: '' },
+      altText: '',
+    });
+    expect(getUpdatedTest()).not.toHaveProperty('isNewsletterBanner');
+
+    setNewsletterMode(false);
+    expect(getUpdatedTest().newsletterBannerData).toBeUndefined();
+  });
+
   it('keeps opened variant editors mounted when collapsed', () => {
     renderEditor(makeBannerTest());
 
@@ -223,7 +242,7 @@ describe('newsletter banner step mode', () => {
     const variant = getDefaultVariant();
     const getUpdatedTest = renderEditor({
       ...makeBannerTest(),
-      isNewsletterBanner: true,
+      newsletterBannerData: { identityName: '', image: { desktop: '', mobile: '' } },
       variants: [variant],
     });
 
@@ -249,8 +268,7 @@ describe('newsletter banner step mode', () => {
   it('restores edited newsletter settings when the mode is turned off and on', () => {
     const getUpdatedTest = renderEditor({
       ...makeBannerTest(),
-      isNewsletterBanner: true,
-      newsletterBannerData: { identityName: 'original' },
+      newsletterBannerData: { identityName: 'original', image: { desktop: '', mobile: '' } },
     });
     const editedData = {
       identityName: 'daily',
@@ -348,7 +366,13 @@ describe('banner variant design validation', () => {
       [false, 'test'],
     ] as const) {
       const { markup, setValidationStatusForField } = validateCollapsedVariants(
-        { ...makeBannerTest(), variants, isNewsletterBanner },
+        {
+          ...makeBannerTest(),
+          variants,
+          newsletterBannerData: isNewsletterBanner
+            ? { identityName: '', image: { desktop: '', mobile: '' } }
+            : undefined,
+        },
         [standard, newsletter],
       );
       expect(setValidationStatusForField).toHaveBeenCalledWith('variantDesigns', false);
@@ -360,7 +384,7 @@ describe('banner variant design validation', () => {
     const test = {
       ...makeBannerTest(),
       variants: [variant('control', 'newsletter')],
-      isNewsletterBanner: true,
+      newsletterBannerData: { identityName: '', image: { desktop: '', mobile: '' } },
     };
 
     expect(

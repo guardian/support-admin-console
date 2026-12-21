@@ -25,8 +25,9 @@ export const NewsletterBannerDataEditor: React.FC<NewsletterBannerDataEditorProp
 }) => {
   const data: NonNullable<BannerTest['newsletterBannerData']> = newsletterBannerData ?? {
     identityName: '',
+    image: { desktop: '', mobile: '' },
   };
-  const validation = newsletterBannerValidation({ isNewsletterBanner: true, newsletterBannerData });
+  const validation = newsletterBannerValidation({ newsletterBannerData: data });
   const {
     control,
     formState: { touchedFields },
@@ -74,12 +75,11 @@ export const NewsletterBannerDataEditor: React.FC<NewsletterBannerDataEditorProp
                 onBlur={onBlur}
                 label={label}
                 required={required}
-                value={data.image?.[key] ?? ''}
+                value={data.image[key] ?? ''}
                 onChange={(event) => {
-                  const currentImage = data.image ?? { desktop: '', mobile: '' };
                   onNewsletterBannerDataChange({
                     ...data,
-                    image: { ...currentImage, [key]: event.target.value },
+                    image: { ...data.image, [key]: event.target.value },
                   });
                 }}
                 disabled={isDisabled}

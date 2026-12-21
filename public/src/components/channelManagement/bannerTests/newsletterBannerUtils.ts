@@ -17,14 +17,14 @@ export const validImageUrl = (value: string, required: boolean): boolean => {
 };
 
 export const newsletterBannerValidation = (
-  test: Pick<BannerTest, 'isNewsletterBanner' | 'newsletterBannerData'>,
+  test: Pick<BannerTest, 'newsletterBannerData'>,
 ): { newsletter: boolean; desktop: boolean; mobile: boolean; tablet: boolean } => {
   const data = test.newsletterBannerData;
   return {
-    newsletter: !test.isNewsletterBanner || Boolean(data?.identityName.trim()),
-    desktop: !test.isNewsletterBanner || validImageUrl(data?.image?.desktop ?? '', true),
-    mobile: !test.isNewsletterBanner || validImageUrl(data?.image?.mobile ?? '', true),
-    tablet: !test.isNewsletterBanner || validImageUrl(data?.image?.tablet ?? '', false),
+    newsletter: !data || Boolean(data.identityName.trim()),
+    desktop: !data || validImageUrl(data.image.desktop, true),
+    mobile: !data || validImageUrl(data.image.mobile, true),
+    tablet: !data || validImageUrl(data.image.tablet ?? '', false),
   };
 };
 

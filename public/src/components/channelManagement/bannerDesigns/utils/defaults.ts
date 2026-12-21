@@ -58,6 +58,7 @@ export const applyNewsletterBannerTheme = (design: BannerDesign): BannerDesign =
     altText: defaultBannerImage.altText,
   },
   colours: {
+    ...createDefaultBannerDesign(design.name).colours,
     basic: {
       background: stringToHexColour('F3F7FF'),
       bodyText: stringToHexColour('333333'),
