@@ -1,15 +1,43 @@
 import { Alert, Autocomplete, Box, Button, TextField } from '@mui/material';
 import React, { useEffect, useState } from 'react';
-import { getNewsletters, Newsletter } from './newsletterBannerUtils';
+
+export interface Newsletter {
+  identityName: string;
+  status: string;
+}
+
+export const getNewsletters = (data: unknown): Newsletter[] => {
+  if (typeof data === 'object' && data !== null && 'ok' in data && data.ok === false) {
+    throw new Error('Newsletter API returned an error');
+  }
+  if (typeof data !== 'object' || data === null || !('data' in data) || !Array.isArray(data.data)) {
+    throw new Error('Invalid newsletters response');
+  }
+  const newsletters: unknown[] = data.data;
+  const isNewsletter = (value: unknown): value is Newsletter => {
+    if (typeof value !== 'object' || value === null) {
+      return false;
+    }
+    return (
+      'identityName' in value &&
+      typeof value.identityName === 'string' &&
+      'status' in value &&
+      typeof value.status === 'string'
+    );
+  };
+  if (!newsletters.every(isNewsletter)) {
+    throw new Error('Invalid newsletter data');
+  }
+  return newsletters
+    .filter((newsletter) => newsletter.status !== 'cancelled')
+    .sort((a, b) => a.identityName.localeCompare(b.identityName));
+};
 
 interface NewsletterSelectorProps {
   identityName?: string;
   onChange: (newsletter: Newsletter | null) => void;
   onTouched?: () => void;
-  onValidationChange?: (isValid: boolean) => void;
   disabled?: boolean;
-  label?: string;
-  required?: boolean;
   showValidationError?: boolean;
 }
 
@@ -17,10 +45,7 @@ export const NewsletterSelector: React.FC<NewsletterSelectorProps> = ({
   identityName,
   onChange,
   onTouched,
-  onValidationChange,
   disabled = false,
-  label = 'Newsletter',
-  required = true,
   showValidationError = true,
 }) => {
   const [newsletters, setNewsletters] = useState<Newsletter[]>([]);
@@ -39,13 +64,11 @@ export const NewsletterSelector: React.FC<NewsletterSelectorProps> = ({
       })
       .then((data) => {
         setNewsletters(getNewsletters(data));
-        onValidationChange?.(true);
       })
       .catch((error: unknown) => {
         if (!controller.signal.aborted) {
           const message = error instanceof Error ? error.message : 'Unable to load newsletters';
           setFetchError(message);
-          onValidationChange?.(false);
         }
       })
       .finally(() => {
@@ -54,7 +77,7 @@ export const NewsletterSelector: React.FC<NewsletterSelectorProps> = ({
         }
       });
     return () => controller.abort();
-  }, [attempt, onValidationChange]);
+  }, [attempt]);
 
   const value = identityName?.trim()
     ? (newsletters.find((newsletter) => newsletter.identityName === identityName) ?? {
@@ -96,13 +119,11 @@ export const NewsletterSelector: React.FC<NewsletterSelectorProps> = ({
         renderInput={(params) => (
           <TextField
             {...params}
-            label={label}
-            required={required}
-            error={showValidationError && required && !value && !loading}
+            label="Newsletter"
+            required
+            error={showValidationError && !value && !loading}
             helperText={
-              showValidationError && required && !value && !loading
-                ? `Select a ${label.toLowerCase()}`
-                : undefined
+              showValidationError && !value && !loading ? 'Select a newsletter' : undefined
             }
           />
         )}

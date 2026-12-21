@@ -127,7 +127,6 @@ const BannerDesignForm: React.FC<Props> = ({
   const onNewsletterSelected = (): void => {
     setValidationStatus('visual.image', true);
     setValidationStatus('BannerHeaderImage', true);
-    setValidationStatus('colourTheme', true);
     onChange(applyNewsletterBannerTheme(design));
   };
 
@@ -243,7 +242,6 @@ const BannerDesignForm: React.FC<Props> = ({
           <>
             <BannerVisualEditor
               visual={design.visual}
-              isNewsletter={isNewsletter}
               isDisabled={isDisabled}
               onValidationChange={onValidationChange}
               onChange={onVisualChange}

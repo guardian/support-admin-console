@@ -2,8 +2,8 @@ import { Stack, TextField } from '@mui/material';
 import React from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { BannerTest } from '../../../models/banner';
-import { Newsletter, newsletterBannerValidation } from './newsletterBannerUtils';
-import { NewsletterSelector } from './NewsletterSelector';
+import { Newsletter, NewsletterSelector } from './NewsletterSelector';
+import { newsletterBannerValidation } from './useNewsletterBanner';
 
 interface NewsletterBannerDataEditorProps {
   newsletterBannerData?: BannerTest['newsletterBannerData'];

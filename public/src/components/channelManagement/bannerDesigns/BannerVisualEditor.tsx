@@ -6,7 +6,6 @@ import { defaultBannerChoiceCardsDesign, defaultBannerImage } from './utils/defa
 
 interface Props {
   visual?: BannerDesignVisual;
-  isNewsletter: boolean;
   isDisabled: boolean;
   onValidationChange: (fieldName: string, isValid: boolean) => void;
   onChange: (visual: BannerDesignVisual | undefined) => void;
@@ -17,7 +16,6 @@ type VisualType = 'Image' | 'ChoiceCards' | 'None' | 'Newsletter';
 
 export const BannerVisualEditor: React.FC<Props> = ({
   visual,
-  isNewsletter,
   isDisabled,
   onValidationChange,
   onChange,
@@ -39,7 +37,7 @@ export const BannerVisualEditor: React.FC<Props> = ({
   return (
     <div>
       <Select
-        value={isNewsletter ? 'Newsletter' : (visual?.kind ?? 'None')}
+        value={visual?.kind ?? 'None'}
         onChange={onVisualTypeChange}
         disabled={isDisabled}
         name="visual-type-select"
