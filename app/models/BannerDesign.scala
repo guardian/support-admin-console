@@ -74,13 +74,6 @@ object BannerDesignVisual {
       browseButtonColor: Option[HexColour]
   ) extends BannerDesignVisual
 
-  object Newsletter {
-    case class NewsletterBannerDesignColours(
-        basic: BannerDesignBasicColours,
-        closeButton: CtaDesign
-    ) extends DesignColours
-  }
-
   given Configuration = Configuration.default.withDiscriminator("kind")
 }
 
@@ -151,8 +144,6 @@ object TickerDesign {
   })
 }
 
-sealed trait DesignColours
-
 case class BannerDesignColours(
     basic: BannerDesignBasicColours,
     highlightedText: BannerDesignHighlightedTextColours,
@@ -160,35 +151,13 @@ case class BannerDesignColours(
     secondaryCta: CtaDesign,
     closeButton: CtaDesign,
     ticker: TickerDesign
-) extends DesignColours
+)
 
 object BannerDesignColours {
   import io.circe.generic.auto._
 
   implicit val encoder: Encoder[BannerDesignColours] = io.circe.generic.semiauto.deriveEncoder[BannerDesignColours]
   implicit val decoder: Decoder[BannerDesignColours] = io.circe.generic.semiauto.deriveDecoder[BannerDesignColours]
-}
-
-object DesignColours {
-  import io.circe.generic.auto._
-  import BannerDesignVisual.Newsletter.NewsletterBannerDesignColours
-
-  private val newsletterEncoder: Encoder[NewsletterBannerDesignColours] =
-    io.circe.generic.semiauto.deriveEncoder[NewsletterBannerDesignColours]
-  private val newsletterDecoder: Decoder[NewsletterBannerDesignColours] =
-    io.circe.generic.semiauto.deriveDecoder[NewsletterBannerDesignColours]
-
-  implicit val encoder: Encoder[DesignColours] = Encoder.instance {
-    case colours: BannerDesignColours           => BannerDesignColours.encoder(colours)
-    case colours: NewsletterBannerDesignColours => newsletterEncoder(colours)
-  }
-  implicit val decoder: Decoder[DesignColours] = Decoder.instance { cursor =>
-    val standardFields = List("highlightedText", "primaryCta", "secondaryCta", "ticker")
-    if (standardFields.exists(field => cursor.downField(field).succeeded))
-      BannerDesignColours.decoder(cursor).map(identity[DesignColours])
-    else
-      newsletterDecoder(cursor).map(identity[DesignColours])
-  }
 }
 
 case class BannerDesign(
@@ -198,7 +167,7 @@ case class BannerDesign(
     status: BannerDesignStatus,
     visual: Option[BannerDesignVisual],
     headerImage: Option[HeaderImage],
-    colours: DesignColours,
+    colours: BannerDesignColours,
     lockStatus: Option[LockStatus],
     fonts: Option[Fonts]
 )
