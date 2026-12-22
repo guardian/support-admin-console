@@ -17,7 +17,7 @@ lazy val scalafmtSettings = Seq(
 )
 
 lazy val root = (project in file("."))
-  .enablePlugins(PlayScala, RiffRaffArtifact, SbtWeb, JDebPackaging, SystemdPlugin, BuildInfoPlugin)
+  .enablePlugins(PlayScala, SbtWeb, JDebPackaging, SystemdPlugin, BuildInfoPlugin)
   .settings(
     buildInfoKeys := BuildInfoSettings.buildInfoKeys,
     buildInfoPackage := "app",
@@ -85,19 +85,5 @@ Compile / doc / sources := Seq.empty
 Compile / packageDoc / publishArtifact := false
 
 pipelineStages := Seq(digest)
-
-riffRaffPackageType := (Debian / packageBin).value
-riffRaffManifestProjectName := "support:admin-console"
-riffRaffPackageName := "admin-console"
-riffRaffUploadArtifactBucket := Option("riffraff-artifact")
-riffRaffUploadManifestBucket := Option("riffraff-builds")
-riffRaffArtifactResources += (
-  file("cdk/cdk.out/AdminConsole-PROD.template.json"),
-  "cfn/AdminConsole-PROD.template.json"
-)
-riffRaffArtifactResources += (
-  file("cdk/cdk.out/AdminConsole-CODE.template.json"),
-  "cfn/AdminConsole-CODE.template.json"
-)
 
 run / javaOptions ++= Seq("-Xms2G", "-Xmx2G", "-Xss4M")
