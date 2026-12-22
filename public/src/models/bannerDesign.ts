@@ -38,6 +38,23 @@ export interface TickerDesign {
   goalColour: HexColour; //new
 }
 
+export interface NewsletterBannerColours {
+  divider?: HexColour;
+  actionColor?: HexColour;
+  frequencyIconColor?: HexColour;
+  emailInputTextColor?: HexColour;
+  emailInputBackgroundColor?: HexColour;
+  emailInputBorderColor?: HexColour;
+  signupButtonBackgroundColor?: HexColour;
+  signupButtonTextColor?: HexColour;
+  errorColor?: HexColour;
+  privacyTextColor?: HexColour;
+  borderColor?: HexColour;
+  toggleActiveColor?: HexColour;
+  successIconColor?: HexColour;
+  browseButtonColor?: HexColour;
+}
+
 export type BannerDesignHeaderImage = ResponsiveImage;
 
 export interface BannerDesignImage extends BannerDesignHeaderImage {
@@ -58,7 +75,12 @@ export interface ChoiceCardsDesign {
   pillTextColour?: HexColour;
   pillBackgroundColour?: HexColour;
 }
-export type BannerDesignVisual = BannerDesignImage | ChoiceCardsDesign;
+
+export interface NewsletterBannerVisual extends NewsletterBannerColours {
+  kind: 'Newsletter';
+}
+
+export type BannerDesignVisual = BannerDesignImage | ChoiceCardsDesign | NewsletterBannerVisual;
 
 export type FontSize = 'small' | 'medium' | 'large';
 
@@ -92,3 +114,6 @@ export type BannerDesign = {
   isNew?: boolean;
   lockStatus?: LockStatus;
 } & BannerDesignProps;
+
+export const isNewsletterBannerDesign = (design: BannerDesign): boolean =>
+  design.visual?.kind === 'Newsletter';

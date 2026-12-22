@@ -71,4 +71,13 @@ export interface BannerTest extends Test {
   mParticleAudience?: number;
   mParticleExcludeAudience?: number;
   mParticleTemplates?: string[];
+  newsletterBannerData?: {
+    identityName: string;
+    image: {
+      desktop: string;
+      mobile: string;
+      tablet?: string;
+    };
+    altText?: string;
+  };
 }

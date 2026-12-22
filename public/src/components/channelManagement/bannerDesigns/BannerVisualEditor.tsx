@@ -9,19 +9,23 @@ interface Props {
   isDisabled: boolean;
   onValidationChange: (fieldName: string, isValid: boolean) => void;
   onChange: (visual: BannerDesignVisual | undefined) => void;
+  onNewsletterSelected: () => void;
 }
 
-type VisualType = 'Image' | 'ChoiceCards' | 'None';
+type VisualType = 'Image' | 'ChoiceCards' | 'None' | 'Newsletter';
 
 export const BannerVisualEditor: React.FC<Props> = ({
   visual,
   isDisabled,
   onValidationChange,
   onChange,
+  onNewsletterSelected,
 }: Props) => {
   const onVisualTypeChange = (event: SelectChangeEvent<VisualType>) => {
     const value = event.target.value;
-    if (value === 'Image') {
+    if (value === 'Newsletter') {
+      onNewsletterSelected();
+    } else if (value === 'Image') {
       onChange(defaultBannerImage);
     } else if (value === 'ChoiceCards') {
       onChange(defaultBannerChoiceCardsDesign);
@@ -43,6 +47,9 @@ export const BannerVisualEditor: React.FC<Props> = ({
         </MenuItem>
         <MenuItem value="ChoiceCards" key="ChoiceCards">
           Amounts Choice Cards
+        </MenuItem>
+        <MenuItem value="Newsletter" key="Newsletter">
+          Newsletter
         </MenuItem>
         <MenuItem value="None" key="None">
           None
