@@ -32,7 +32,7 @@ libraryDependencies ++= Seq(
   "com.gu.play-secret-rotation" %% "play-v30" % "23.1.0",
   "com.gu.play-secret-rotation" %% "aws-parameterstore-sdk-v2" % "23.1.0",
   "com.google.cloud" % "google-cloud-bigquery" % "2.69.0",
-  "com.gu" %% "simple-configuration-ssm" % "15.0.0",
+  "com.gu" %% "simple-configuration-ssm" % "15.0.1",
   "software.amazon.awssdk" % "signin" % awsVersion,
   "software.amazon.awssdk" % "s3" % awsVersion,
   "software.amazon.awssdk" % "dynamodb" % awsVersion,
